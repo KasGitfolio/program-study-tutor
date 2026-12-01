@@ -180,6 +180,7 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None, credent
     credentials = credentials or Credentials()
     settings.ensure_dirs()
     db.init_db(settings.db_path)
+    log.info("PDF engine: %s", settings.pdf_engine)
     executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ingest")
 
     def enqueue(doc_id: int, process: bool = True) -> None:
@@ -282,7 +283,8 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None, credent
         return {
             "model": settings.model,
             "credentials": st.configured,
-            "ocr": ingest.ocr_available(),
+            "ocr": ingest.ocr_available(settings),
+            "pdf_engine": settings.pdf_engine,
             "max_upload_mb": settings.max_upload_mb,
             "max_pages": settings.max_pages,
         }

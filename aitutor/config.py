@@ -32,6 +32,26 @@ PRICING = {
 }
 
 
+PDF_ENGINES = ("pymupdf", "pdfium")  # PyMuPDF is the default; PDFium (pypdfium2) is the permissive-licence engine
+PREVIEW_PIXELS_RANGE = (10_000, 500_000_000)  # valid AITUTOR_MAX_PREVIEW_PIXELS values (inclusive)
+
+
+def _preview_pixels(raw) -> int:
+    """Strictly parse AITUTOR_MAX_PREVIEW_PIXELS (text from the environment, or an int)."""
+    lo, hi = PREVIEW_PIXELS_RANGE
+    message = (f"AITUTOR_MAX_PREVIEW_PIXELS must be a whole number of pixels from {lo:,} to {hi:,} "
+               f"(got {raw!r})")
+    if isinstance(raw, bool):
+        raise ValueError(message)
+    try:
+        value = raw if isinstance(raw, int) else int(str(raw).strip())
+    except ValueError:
+        raise ValueError(message) from None
+    if not lo <= value <= hi:
+        raise ValueError(message)
+    return value
+
+
 @dataclass
 class Settings:
     data_dir: Path = field(default_factory=lambda: Path(os.environ.get("AITUTOR_DATA_DIR", "data")).resolve())
@@ -48,6 +68,22 @@ class Settings:
     # Cap on lecture text sent for one flashcard generation (cost control); longer lectures use the first pages
     # unless a page range or topics are chosen.
     cardgen_max_tokens: int = field(default_factory=lambda: _env_int("AITUTOR_CARDGEN_MAX_TOKENS", 60_000))
+    # PDF engine: "pymupdf" (default) or "pdfium". See TECHNICAL_DECISIONS.md (PDF engine migration).
+    pdf_engine: str = field(default_factory=lambda: os.environ.get("AITUTOR_PDF_ENGINE", "pymupdf"))
+    # PDFium engine only: path to tesseract.exe for optional OCR. Empty = look on PATH and in the default
+    # Windows install folder. OCR is optional; the app works without Tesseract.
+    tesseract_cmd: str = field(default_factory=lambda: os.environ.get("AITUTOR_TESSERACT_CMD", ""))
+    # PDFium engine only: largest bitmap (in pixels) rendered for a page preview or OCR, or decoded for a figure.
+    # Larger pages are rendered at a lower resolution instead; larger embedded images are skipped.
+    # Read as text and validated strictly in __post_init__ (an invalid value is an error, not silently replaced).
+    max_preview_pixels: int = field(default_factory=lambda: os.environ.get("AITUTOR_MAX_PREVIEW_PIXELS", "25000000"))
+
+    def __post_init__(self) -> None:
+        self.pdf_engine = (self.pdf_engine or "pymupdf").strip().lower()
+        if self.pdf_engine not in PDF_ENGINES:
+            raise ValueError(f"AITUTOR_PDF_ENGINE must be one of: {', '.join(PDF_ENGINES)} (got {self.pdf_engine!r})")
+        self.tesseract_cmd = (self.tesseract_cmd or "").strip()
+        self.max_preview_pixels = _preview_pixels(self.max_preview_pixels)
 
     @property
     def db_path(self) -> Path:

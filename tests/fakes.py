@@ -1,7 +1,12 @@
-"""Test doubles and PDF builders."""
+"""Test doubles and PDF builders. Test PDFs are synthetic and built with ReportLab (a test-only dependency),
+so the fixtures don't depend on either PDF engine under test."""
 from __future__ import annotations
 
-import pymupdf
+import io
+
+from PIL import Image
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen import canvas
 
 from aitutor.llm import LLMError, Usage
 
@@ -32,29 +37,35 @@ class FakeLLM:
         return {"cards": self.cards}, Usage(model="claude-opus-5-5", input_tokens=2000, output_tokens=300)
 
 
+PAGE_W, PAGE_H = 595, 842  # A4 in points
+
+
 def make_pdf(pages: list[dict]) -> bytes:
-    """pages: [{"text": str, "code": str|None, "image": bool}]"""
-    doc = pymupdf.open()
+    """pages: [{"text": str, "code": str|None, "image": bool}]. Same layout as the original PyMuPDF builder:
+    Helvetica 11 text lines 16 pt apart from y=72 (measured from the top), Courier 11 code with 6.6 pt per indent
+    space, and a 400x300 grey image in the box (50, 50)-(550, 450)."""
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=(PAGE_W, PAGE_H), invariant=True)
     for p in pages:
-        page = doc.new_page()
         y = 72
         if p.get("text"):
+            c.setFont("Helvetica", 11)
             for line in p["text"].splitlines():
-                page.insert_text((72, y), line, fontname="helv", fontsize=11)
+                c.drawString(72, PAGE_H - y, line)
                 y += 16
         if p.get("code"):
             y += 10
+            c.setFont("Courier", 11)
             for line in p["code"].splitlines():
                 indent = (len(line) - len(line.lstrip(" "))) * 6.6
-                page.insert_text((72 + indent, y), line.lstrip(" "), fontname="cour", fontsize=11)
+                c.drawString(72 + indent, PAGE_H - y, line.lstrip(" "))
                 y += 14
         if p.get("image"):
-            pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 400, 300), 0)
-            pix.clear_with(180)
-            page.insert_image(pymupdf.Rect(50, 50, 550, 450), pixmap=pix)
-    data = doc.tobytes()
-    doc.close()
-    return data
+            img = ImageReader(Image.new("RGB", (400, 300), (180, 180, 180)))
+            c.drawImage(img, 50, PAGE_H - 450, 500, 400, preserveAspectRatio=True, anchor="c")
+        c.showPage()
+    c.save()
+    return buf.getvalue()
 
 
 BASE_URL = "http://127.0.0.1:8765"  # the app only accepts requests addressed to localhost

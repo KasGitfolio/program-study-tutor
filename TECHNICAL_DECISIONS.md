@@ -11,8 +11,8 @@ Each entry: the choice, why, and what would make us revisit it.
 | Frontend | Vanilla JS SPA in `aitutor/static`, no build step; one CSS file with design tokens (light/dark) | Zero toolchain, small, strict CSP possible (no inline scripts, no CDNs) | UI grows past ~3k lines → consider a framework with a build (now ~1.6k lines of JS) |
 | Storage | SQLite (WAL) in `data/aitutor.db`, files on disk in `data/files` | Local-first, single file, zero ops | Multi-device sync is wanted |
 | Search | SQLite FTS5 (porter stemmer, bm25) | Built in, fast, no extra service; good enough for lecture-sized corpora | Paraphrase-style questions miss too often → add embeddings (see roadmap) |
-| PDF parsing | PyMuPDF (`pymupdf`) | Per-span font info (detects monospace → code), image extraction, page rendering, Tesseract OCR hook | License (AGPL) becomes a problem for distribution → pypdf + pdfplumber |
-| OCR | PyMuPDF → Tesseract, only if installed | No heavy dependency by default; scanned pages are flagged `needs_ocr` otherwise | — |
+| PDF parsing | PyMuPDF (`pymupdf`), default; **migrating to PDFium** (`pypdfium2` + Pillow) behind `AITUTOR_PDF_ENGINE=pdfium` | PyMuPDF: per-span font info, images, rendering, OCR hook. PDFium: same features, permissive licences (Apache-2.0/BSD) so the project can be MIT | Migration phase 1 done 2026-12-01 (see below); default not switched yet |
+| OCR | PyMuPDF → Tesseract; PDFium engine: `pytesseract` → external Tesseract. Only if installed | No heavy dependency by default; scanned pages are flagged `needs_ocr` otherwise | — |
 | LLM | Anthropic Messages API, `claude-sonnet-5-5`, effort `medium` | Half Opus 5.5's price, capable enough for tutoring; switched from Opus 5.5 on 2026-11-30 at the user's request to cut cost | Answers/cards too weak → `AITUTOR_MODEL=claude-opus-5-5`; costs still high → `AITUTOR_EFFORT=low` |
 | SRS | SM-2 (four-button Anki-style variant) | Simple, well understood, easy to test as pure functions | Want better retention modelling → FSRS (`srs.py` is isolated so it can be swapped) |
 
@@ -104,3 +104,41 @@ Each entry: the choice, why, and what would make us revisit it.
 - **JS tests without a toolchain:** Node's built-in `node:test` + `vm` sandboxes load the real static files with
   small fakes (no npm, no jsdom). `pytest` runs them when Node is available.
 - **Time studied** = max(review time, foreground app heartbeat time) per day.
+- **PDF engine migration (2026-12-01, phase 1).** Goal: an MIT-licensable project; PyMuPDF is AGPL/commercial.
+  Chosen: **pypdfium2 alone** (text, fonts, positions, images, previews) + Pillow; OCR optional via pytesseract and an
+  externally installed Tesseract; ReportLab for synthetic test PDFs only. Rejected: pdfplumber/pdfminer.six (about 5x
+  slower than PDFium text, 1.9 GB peak on 400 pages unless pages are closed, collapses aligned spaces in code, adds
+  `cryptography`) and qpdf repair (not needed for now). Selected with `AITUTOR_PDF_ENGINE` (default `pymupdf`).
+  - **Text:** real characters only (PDFium's generated spaces/newlines ignored); characters outside the BMP (emoji,
+    math alphanumerics) arrive as two UTF-16 surrogate halves on Windows and are joined per index (a whole-page
+    string was rejected: its index alignment differs where wchar_t is 32-bit); lone halves are dropped. Rows by
+    baseline (±0.5 em), split at gaps > 3 em, or > 1 em when the row above/below has whitespace at the same x (a
+    column gutter), never inside monospace runs; paragraph blocks when the vertical gap > 0.9 em and lines overlap
+    horizontally; word spaces from gaps > 0.15 em.
+  - **Reading order (2026-12-01 fix):** recursive XY-cut over paragraph blocks: columns first (each column read top
+    to bottom), else horizontal bands (full-width title / columns / footer); a group of single-line cells whose tops
+    line up is read row by row (tables). Known limit: tightly spaced tables whose cells merge into multi-line column
+    blocks are read column by column (unchanged from before).
+  - **Code:** a line is code when ≥ 60 % of its glyphs are monospace (descriptor FixedPitch flag, which PDFium also
+    infers from equal widths, or a font-name keyword; standard Courier has no flag). PDFium merges runs of spaces, so
+    aligned spacing is rebuilt as gap ÷ character width after each glyph; indentation from the pen origin.
+  - **Figures:** decoded at native size with transparency by rendering the image object with a temporary
+    one-pixel-per-pixel matrix (restored afterwards); duplicate placements on one page saved once (per-page, like
+    PyMuPDF's image list, because the UI shows figures per page); images over `AITUTOR_MAX_PREVIEW_PIXELS` skipped.
+  - **Bounded image search (2026-12-01 fix):** images are found lazily with at most 8 levels of nested forms, 50,000
+    visited objects, 100 figure-sized placements and 128 MB of hashed image data per page. **Residual risk:** PDFium's
+    own page loading still grows with form nesting (≈1.4 s for 1 M nested placements, tens of seconds beyond); only
+    running extraction in a separate process with time/memory limits would bound that (not done; needed before
+    public hosting). PyMuPDF is far slower on the same crafted files (≈300 s for 1 M placements).
+  - **Settings:** `AITUTOR_MAX_PREVIEW_PIXELS` must be a whole number from 10,000 to 500,000,000; anything else stops
+    the app with a clear error (it is no longer silently replaced by the default).
+  - **Previews:** 110 dpi; pages that would exceed the pixel limit (default 25 MP) render at a lower dpi instead of
+    allocating gigabytes. Written atomically; if Windows refuses the replace because another request is serving the
+    same cached preview, that file is kept; the temporary file is always removed.
+  - **Thread safety:** PDFium is not thread-safe; one `RLock` guards every call, taken per page so previews can be
+    served during long extractions; PDFium objects are closed (or released) inside the lock.
+  - **Damaged files:** PDFium is stricter than MuPDF (accepted 2026-12-01: no repair fallback); rejections use the
+    existing friendly message. A PDF with an empty page tree is reported as unreadable rather than "no pages".
+  - **Measured on synthetic PDFs:** identical text/code/scanned/figure output to PyMuPDF on all parity fixtures;
+    text extraction ≈ 15x slower than PyMuPDF (400 text-heavy pages: 9.4 s vs 0.6 s), similar memory (≈ 68 vs 61 MB);
+    previews ≈ 40 % faster.

@@ -74,13 +74,34 @@ been exercised with a fake model).
 - `.gitignore` hardened (all PDFs except `sample_data/`, more database/backup/secret/temp/OS/editor patterns);
   `.gitattributes` added (LF in Git, binary types marked); README renamed to "Program Study Tutor" with
   requirements, clone step, data note and "no licence chosen yet".
-- Git initialised on `main` (identity: GitHub noreply email). Files staged, **not yet committed or pushed**; target
-  is a private repo `program-study-tutor`. Licence to be decided before the repo is made public.
+- Git initialised on `main` (identity: GitHub noreply email). Initial commit `ae2574e` pushed to the **private**
+  repo `KasGitfolio/program-study-tutor`. Licence to be decided before the repo is made public.
 - Python support checked: all 115 tests pass on 3.12.16 and 3.15.0. The README states the dependency minimum
   (3.11 or newer) and names only the versions actually tested.
   Model ID `claude-sonnet-5-5` and the README prices ($2/$10 Sonnet 5.5, $4/$20 Opus 5.5) match Anthropic's
   pricing and models pages as of 2026-12-01. Note: `requirements.txt` uses `>=` only, so a fresh install got
   PyMuPDF 2.2 while the dev venv has 1.28.2 (tests pass on both).
+
+## 2026-12-01 — PDF engine migration, phase 1 (branch `feature/pdfium-migration`, not committed)
+- New `aitutor/pdf_pdfium.py`: PDFium engine (pypdfium2 5.15.2 + Pillow 13.0.0; optional OCR via pytesseract 0.3.13
+  and an external Tesseract) behind `AITUTOR_PDF_ENGINE=pdfium`. **PyMuPDF remains installed and the default.**
+  New settings: `AITUTOR_TESSERACT_CMD`, `AITUTOR_MAX_PREVIEW_PIXELS`; `/api/health` reports `pdf_engine`.
+- Tests: `tests/fakes.make_pdf` rebuilt with ReportLab 5.1.3 (test-only); new `tests/pdf_fixtures.py` and
+  `tests/test_pdf_pdfium.py` (36 tests + 1 OCR test skipped without Tesseract). Full suite on the PyMuPDF default:
+  151 passed, 1 skipped; full suite with `AITUTOR_PDF_ENGINE=pdfium`: 151 passed, 1 skipped.
+- Known compromises: text extraction ≈ 15x slower than PyMuPDF; stricter with damaged files; OCR path untested here
+  (no Tesseract installed). Next: phases 2–5 in `ROADMAP.md` (each needs approval).
+
+## 2026-12-01 — PDFium phase 1 bug fixes (after code review; not committed)
+- B1: emoji / math symbols outside the BMP no longer break documents (surrogate halves joined; lone halves dropped).
+- B2/B3: reading order by recursive XY-cut (columns with several paragraphs, title/columns/footer, spaced tables by
+  row); narrow column gutters (> 1 em, confirmed by the neighbouring row) split lines.
+- R1: bounded image search (form depth 8, 50k objects, 100 candidates, 128 MB hashed per page). Residual: PDFium's
+  own page load still grows with form nesting; needs process isolation before public hosting.
+- B4: concurrent preview creation safe on Windows; temp files always removed. B5: `AITUTOR_MAX_PREVIEW_PIXELS`
+  validated (10,000–500,000,000). R8: tests cannot use the real `data/` folder, even at collection time or with an
+  explicit path (`tests/conftest.py` guard + `tests/test_data_guard.py`). B6: unused import removed.
+- Tests: full suite 185 passed, 1 skipped (real OCR) with the PyMuPDF default and with `AITUTOR_PDF_ENGINE=pdfium`.
 
 ## Not verified yet / known gaps
 - Very large text (140–150%) on a short screen (≈720px tall): the panel fits (tested), but the sidebar's nav links

@@ -3,7 +3,11 @@ fastapi>=0.165
 uvicorn>=0.55
 python-multipart>=0.0.20
 pymupdf>=1.28
+pypdfium2>=5.15.2,<6       # PDFium engine (AITUTOR_PDF_ENGINE=pdfium); Apache-2.0 / BSD-3-Clause
+pillow>=13.0,<14           # image conversion for the PDFium engine; MIT-CMU
+pytesseract>=0.3.13,<0.4   # optional OCR for the PDFium engine (Tesseract installed separately); Apache-2.0
 keyring>=25.7        # stores the API key in Windows Credential Manager
 # dev / tests
 pytest>=9.0
 httpx>=0.29
+reportlab>=5.1.3,<6        # synthetic test PDFs only; never imported by the app

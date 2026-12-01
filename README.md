@@ -42,6 +42,11 @@ Other settings (model, effort, limits, budgets) are environment variables listed
 **Optional OCR for scanned PDFs:** install [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki),
 set `TESSDATA_PREFIX` to its `tessdata` folder, restart, and click **Re-process** on the flagged PDF.
 
+**PDF engine (being evaluated):** PDFs are read with PyMuPDF by default. A permissively licensed engine based on
+PDFium can be tried with `AITUTOR_PDF_ENGINE=pdfium`. With it, OCR uses the same Tesseract install through
+`pytesseract`; if `tesseract.exe` is not on `PATH` or in `C:\Program Files\Tesseract-OCR`, set
+`AITUTOR_TESSERACT_CMD` to its full path. The app works without Tesseract; scanned pages are then flagged.
+
 ## Display settings
 
 Click **Display** at the bottom of the sidebar (top-right on small screens) to switch between **Light**, **Dark**

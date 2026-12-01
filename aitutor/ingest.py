@@ -53,6 +53,10 @@ def validate_pdf_bytes(data: bytes, filename: str, content_type: str | None, set
         raise UploadError(f"{filename}: larger than the {settings.max_upload_mb} MB limit")
     if not data[:1024].lstrip().startswith(PDF_MAGIC):
         raise UploadError(f"{filename}: not a PDF (missing %PDF header)")
+    if settings.pdf_engine == "pdfium":
+        from . import pdf_pdfium
+        pdf_pdfium.check_document(data, filename, settings)
+        return
     try:
         with pymupdf.open(stream=data, filetype="pdf") as doc:
             if doc.needs_pass:
@@ -146,7 +150,10 @@ def extract_page_text(page) -> tuple[str, bool]:
     return sanitize_text("\n".join(out)), has_code
 
 
-def ocr_available() -> bool:
+def ocr_available(settings: Settings | None = None) -> bool:
+    if settings is not None and settings.pdf_engine == "pdfium":
+        from . import pdf_pdfium
+        return pdf_pdfium.ocr_available(settings)
     try:
         return bool(pymupdf.get_tessdata())
     except Exception:
@@ -192,7 +199,11 @@ class ExtractResult:
     needs_ocr: bool
 
 
-def extract_document(path: Path, figures_dir: Path, try_ocr: bool = True) -> ExtractResult:
+def extract_document(path: Path, figures_dir: Path, try_ocr: bool = True,
+                     settings: Settings | None = None) -> ExtractResult:
+    if settings is not None and settings.pdf_engine == "pdfium":
+        from . import pdf_pdfium
+        return pdf_pdfium.extract_document(path, figures_dir, settings, try_ocr=try_ocr)
     figures_dir.mkdir(parents=True, exist_ok=True)
     pages, figures = [], []
     scanned = 0
@@ -239,7 +250,7 @@ def process_document(settings: Settings, document_id: int) -> None:
         conn.execute("UPDATE documents SET status='processing', error=NULL WHERE id=?", (document_id,))
         conn.commit()
         try:
-            result = extract_document(settings.files_dir / doc["stored_name"], settings.figures_dir)
+            result = extract_document(settings.files_dir / doc["stored_name"], settings.figures_dir, settings=settings)
         except Exception as exc:
             log.exception("extraction failed for document %s", document_id)
             conn.execute("UPDATE documents SET status='failed', error=? WHERE id=?",
@@ -280,6 +291,9 @@ def render_page_png(settings: Settings, document: dict, page_number: int) -> Pat
     out_dir = settings.figures_dir / f"preview_{document['id']}"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"p{int(page_number)}.png"
+    if not out.exists() and settings.pdf_engine == "pdfium":
+        from . import pdf_pdfium
+        return pdf_pdfium.render_preview(settings.files_dir / document["stored_name"], int(page_number), out, settings)
     if not out.exists():
         with pymupdf.open(settings.files_dir / document["stored_name"]) as doc:
             if not 1 <= page_number <= doc.page_count:

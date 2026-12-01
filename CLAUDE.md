@@ -26,7 +26,8 @@ Tests never call the real API: `tests/fakes.py` provides `FakeLLM` and a PDF bui
 | `aitutor/app.py` | FastAPI app factory `create_app(settings, llm)`: all `/api/*` routes + static frontend |
 | `aitutor/config.py` | `Settings` from env vars, model pricing table |
 | `aitutor/db.py` | SQLite schema (incl. FTS5 `chunks_fts`), versioned additive migrations (`MIGRATIONS`, `PRAGMA user_version`) with automatic pre-upgrade backup to `data/backups/` |
-| `aitutor/ingest.py` | PDF validation, text extraction w/ code fences, figures, OCR, page previews, `process_document` |
+| `aitutor/ingest.py` | PDF validation, text extraction w/ code fences, figures, OCR, page previews, `process_document`. PyMuPDF engine (default) plus dispatch to `pdf_pdfium.py` when `AITUTOR_PDF_ENGINE=pdfium` |
+| `aitutor/pdf_pdfium.py` | PDFium engine (pypdfium2 + Pillow, optional pytesseract OCR): same contract as the PyMuPDF code; all PDFium calls under one lock (PDFium is not thread-safe); preview/figure pixel limit |
 | `aitutor/chunking.py` | Page-bounded chunking that never breaks code fences |
 | `aitutor/retrieval.py` | FTS5 keyword search, context formatting (`<page>` / `<excerpt>` tags) |
 | `aitutor/tutor.py` | All prompts: chat modes, depth levels, flashcards, recap, learn-further |
@@ -38,7 +39,7 @@ Tests never call the real API: `tests/fakes.py` provides `FakeLLM` and a PDF bui
 | `aitutor/flashcards.py` | Flashcard service: decks, card queries, duplicate-safe create/accept, reject memory, AI generation, one-time auto-generation, settings |
 | `aitutor/stats.py` | Dashboard aggregates (due forecast, streak, retention, weak areas) |
 | `aitutor/static/` | Vanilla-JS single-page frontend (no build step): `core.js` helpers, `views.js` dashboard/library/tutor/usage, `flashcards.js` decks + drafts + generator, `lecture.js`, `review.js`, `chat.js`, `app.js` router + Display panel + first-run redirect, `settings.js` welcome/setup screen + Settings page, `prefs.js` theme/text-size (loaded blocking in `<head>`) |
-| `tests/` | `test_srs.py`, `test_chunking.py`, `test_integration.py`, `test_flashcards.py`, `test_generation.py`, `test_frontend.py` (wiring, WCAG contrast, runs JS tests), `test_api_key.py` (setup, valid/invalid, restart, replace/remove, CSRF/Host, leak canary, real keyring round-trip), `test_browser.py` (headless Chrome/Edge: Display panel layout + API-key setup flow via `tests/browser/*.mjs`; skipped without a browser); `conftest.py` gives every test an in-memory credential store; `tests/js/*.test.mjs` (Node `node:test`, no deps) |
+| `tests/` | `test_srs.py`, `test_chunking.py`, `test_integration.py`, `test_flashcards.py`, `test_generation.py`, `test_frontend.py` (wiring, WCAG contrast, runs JS tests), `test_api_key.py` (setup, valid/invalid, restart, replace/remove, CSRF/Host, leak canary, real keyring round-trip), `test_browser.py` (headless Chrome/Edge: Display panel layout + API-key setup flow via `tests/browser/*.mjs`; skipped without a browser); `test_pdf_pdfium.py` (PDFium engine: layout, code, fonts, figures, previews, encryption, damaged files, OCR, threads, API, parity with PyMuPDF); `fakes.make_pdf` and `pdf_fixtures.py` build synthetic PDFs with ReportLab (test-only); `conftest.py` gives every test an in-memory credential store and a temporary default data dir, and refuses any `Settings` pointing at the real `data/` folder (checked by `test_data_guard.py`); `tests/js/*.test.mjs` (Node `node:test`, no deps) |
 | `data/` | Runtime data (DB, uploaded PDFs, figures). Git-ignored. |
 
 ## Rules that matter
