@@ -1,8 +1,7 @@
-"""PDFium PDF engine (pypdfium2 + Pillow), selected with AITUTOR_PDF_ENGINE=pdfium.
-
-Same contract as the PyMuPDF code in ingest.py: validation, per-page text with fenced code blocks, figures re-encoded
-as PNG, scanned-page detection, optional OCR and page previews. Licences: pypdfium2 Apache-2.0/BSD-3-Clause, PDFium
-BSD-style, Pillow MIT-CMU, pytesseract Apache-2.0 (optional) -- all permissive.
+"""The PDF engine (pypdfium2 + Pillow): validation, per-page text with fenced code blocks, figures re-encoded as PNG,
+scanned-page detection, optional OCR and page previews. Licences: pypdfium2 Apache-2.0/BSD-3-Clause, PDFium
+BSD-style, Pillow MIT-CMU, pytesseract Apache-2.0 (optional) -- all permissive (see THIRD_PARTY_NOTICES.md).
+It replaced PyMuPDF (AGPL) in 2026-12; tests/reference/ keeps PyMuPDF's results for comparison.
 
 PDFs are untrusted input. PDFium is not thread-safe, so every call into it is made while holding _LOCK and every
 PDFium object is closed explicitly inside the lock (never left to the garbage collector on another thread). The lock
@@ -28,8 +27,8 @@ import pypdfium2.raw as pdfium_c
 from PIL import Image
 
 from .config import Settings
-from .ingest import (MAX_FIGURES_PER_DOC, MIN_FIGURE_PX, SCANNED_TEXT_THRESHOLD, ExtractResult, UploadError,
-                     _guess_lang, sanitize_text)
+from .pdf_common import (MAX_FIGURES_PER_DOC, MIN_FIGURE_PX, SCANNED_TEXT_THRESHOLD, ExtractResult, UploadError,
+                         guess_lang, sanitize_text)
 
 log = logging.getLogger(__name__)
 
@@ -336,7 +335,8 @@ def _code_text(chars: list[_Char]) -> tuple[float, float, str]:
 
 
 def page_text(page) -> tuple[str, bool]:
-    """Return (text, has_code) for one page, with the same output rules as ingest.extract_page_text."""
+    """Return (text, has_code) for one page. Monospace lines become fenced code blocks (short single fragments become
+    inline code); paragraph blocks are separated by blank lines."""
     textpage = page.get_textpage()
     try:
         chars = _read_chars(textpage)
@@ -357,7 +357,7 @@ def page_text(page) -> tuple[str, bool]:
         if len(code_buf) == 1 and len(code.strip()) < 25:
             out.append(f"`{code.strip()}`")  # short monospace fragment: inline code
         else:
-            out.append(f"```{_guess_lang(code)}\n{code}\n```")
+            out.append(f"```{guess_lang(code)}\n{code}\n```")
             has_code = True
         code_buf.clear()
 

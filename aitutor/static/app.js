@@ -32,7 +32,7 @@ async function render() {
   }
   root.replaceChildren(view);
   const heading = view.querySelector("h1");
-  document.title = heading ? `${heading.textContent} · AI Tutor` : "AI Tutor";
+  document.title = heading ? `${heading.textContent} · Program Study Tutor` : "Program Study Tutor";
 }
 
 /* Display panel: theme (light / dark / follow system) and text size. Values are applied by prefs.js. */

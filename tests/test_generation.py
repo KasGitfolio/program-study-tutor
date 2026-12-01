@@ -31,7 +31,7 @@ CARDS = [
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    monkeypatch.setenv("TESSDATA_PREFIX", str(tmp_path / "none"))
+    monkeypatch.setenv("AITUTOR_TESSERACT_CMD", str(tmp_path / "no-tesseract.exe"))
     llm = FakeLLM(cards=[dict(c) for c in CARDS])
     app = create_app(Settings(data_dir=tmp_path / "data"), llm)
     with TestClient(app, base_url=BASE_URL) as client:

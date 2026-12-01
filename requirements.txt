@@ -1,13 +1,10 @@
-anthropic>=2.15
-fastapi>=0.165
-uvicorn>=0.55
-python-multipart>=0.0.20
-pymupdf>=1.28
-pypdfium2>=5.15.2,<6       # PDFium engine (AITUTOR_PDF_ENGINE=pdfium); Apache-2.0 / BSD-3-Clause
-pillow>=13.0,<14           # image conversion for the PDFium engine; MIT-CMU
-pytesseract>=0.3.13,<0.4   # optional OCR for the PDFium engine (Tesseract installed separately); Apache-2.0
-keyring>=25.7        # stores the API key in Windows Credential Manager
-# dev / tests
-pytest>=9.0
-httpx>=0.29
-reportlab>=5.1.3,<6        # synthetic test PDFs only; never imported by the app
+# Runtime dependencies for Program Study Tutor. All permissively licensed: see THIRD_PARTY_NOTICES.md.
+# Upper bounds stop a future major release from silently breaking a fresh install.
+anthropic>=2.15,<3            # Claude API client (AI features; you supply your own API key)
+fastapi>=0.165,<1             # web server
+uvicorn>=0.55,<1              # runs the web server
+python-multipart>=0.0.20,<0.1 # PDF uploads
+pypdfium2>=5.15.2,<6          # PDF engine (PDFium)
+pillow>=13.0,<14              # image conversion for figures and previews
+pytesseract>=0.3.13,<0.4      # optional OCR; Tesseract itself is installed separately
+keyring>=25.7,<26             # stores the API key in Windows Credential Manager

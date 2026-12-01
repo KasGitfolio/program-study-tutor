@@ -1,1 +1,1 @@
-"""AI Tutor: a local-first study tutor for software-engineering lectures."""
+"""Program Study Tutor: a local-first study tutor for software-engineering lectures."""

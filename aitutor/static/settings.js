@@ -66,7 +66,7 @@ async function viewSetup(root) {
   root.append(h("section", { class: "setup" },
     h("div", { class: "setup-hero" },
       h("span", { class: "brand-mark big", "aria-hidden": "true" }, icon("book")),
-      h("h1", {}, "Welcome to AI Tutor"),
+      h("h1", {}, "Welcome to Program Study Tutor"),
       h("p", {}, "Your study companion for software-engineering lectures. To use the AI tutor, flashcard generation and recaps, connect your Anthropic API key.")),
     h("div", { class: "card setup-card" },
       h("h2", {}, "Connect to Claude"),

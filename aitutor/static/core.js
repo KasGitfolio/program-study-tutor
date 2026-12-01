@@ -22,7 +22,7 @@ async function api(path, { method = "GET", body, form } = {}) {
   try {
     res = await fetch(path, { method, headers, body: payload });
   } catch {
-    throw new ApiError("Cannot reach the AI Tutor server. Is it running?", 0, true);
+    throw new ApiError("Cannot reach the Program Study Tutor server. Is it running?", 0, true);
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
@@ -44,7 +44,7 @@ async function apiStream(path, body, onEvent) {
       body: JSON.stringify(body),
     });
   } catch {
-    onEvent({ type: "error", message: "Cannot reach the AI Tutor server.", retryable: true });
+    onEvent({ type: "error", message: "Cannot reach the Program Study Tutor server.", retryable: true });
     return;
   }
   if (!res.ok) {

@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-01 (API key setup screen + Windows Credential Manager)_
+_Last updated: 2026-12-01 (open-source release 0.1.0: MIT, PDFium engine)_
 
 ## Summary
 All five original spec phases plus the UI and flashcard upgrade (Phase 6 in `ROADMAP.md`) are implemented.
@@ -32,7 +32,6 @@ been exercised with a fake model).
 - Headless Chrome on demo data: dashboard, deck list, deck page, generate form, drafts, review, library and
   lecture pages render at 1280px and 500px wide, light and dark; review via Space and 1–4 keys advances,
   re-queues "Didn't know" cards and shows the summary; accept one / reject one / accept all suitable work.
-- Your existing database was only read (row counts); it gets upgraded and backed up on the next app start.
 
 ## 2026-12-01 — look & feel and accessibility
 - New theme: indigo/violet palette with accent colours, gradient sidebar and hero, icon stat tiles, deck tile grid,
@@ -67,7 +66,7 @@ been exercised with a fake model).
   The real Windows Credential Manager was exercised with a throwaway entry (never a real key).
 - GitHub readiness: `.gitignore` keeps `data/`, databases and `.env*` out (but keeps `.env.example`); repo scanned,
   no key-like strings; test fixtures use an obviously fake `sk-ant-test-` prefix so GitHub secret scanning won't flag them.
-- **Needs you:** a real key has not been tried yet (only you can enter it). Restart the app, enter your key on the
+- **Not yet verified:** a real key has not been tried yet. Restart the app, enter your key on the
   welcome screen, then ask the tutor one question.
 
 ## 2026-12-01 — GitHub preparation
@@ -82,7 +81,7 @@ been exercised with a fake model).
   pricing and models pages as of 2026-12-01. Note: `requirements.txt` uses `>=` only, so a fresh install got
   PyMuPDF 2.2 while the dev venv has 1.28.2 (tests pass on both).
 
-## 2026-12-01 — PDF engine migration, phase 1 (branch `feature/pdfium-migration`, not committed)
+## 2026-12-01 — PDF engine migration, phase 1
 - New `aitutor/pdf_pdfium.py`: PDFium engine (pypdfium2 5.15.2 + Pillow 13.0.0; optional OCR via pytesseract 0.3.13
   and an external Tesseract) behind `AITUTOR_PDF_ENGINE=pdfium`. **PyMuPDF remains installed and the default.**
   New settings: `AITUTOR_TESSERACT_CMD`, `AITUTOR_MAX_PREVIEW_PIXELS`; `/api/health` reports `pdf_engine`.
@@ -92,7 +91,7 @@ been exercised with a fake model).
 - Known compromises: text extraction ≈ 15x slower than PyMuPDF; stricter with damaged files; OCR path untested here
   (no Tesseract installed). Next: phases 2–5 in `ROADMAP.md` (each needs approval).
 
-## 2026-12-01 — PDFium phase 1 bug fixes (after code review; not committed)
+## 2026-12-01 — PDFium phase 1 bug fixes (after code review)
 - B1: emoji / math symbols outside the BMP no longer break documents (surrogate halves joined; lone halves dropped).
 - B2/B3: reading order by recursive XY-cut (columns with several paragraphs, title/columns/footer, spaced tables by
   row); narrow column gutters (> 1 em, confirmed by the neighbouring row) split lines.
@@ -103,7 +102,7 @@ been exercised with a fake model).
   explicit path (`tests/conftest.py` guard + `tests/test_data_guard.py`). B6: unused import removed.
 - Tests: full suite 185 passed, 1 skipped (real OCR) with the PyMuPDF default and with `AITUTOR_PDF_ENGINE=pdfium`.
 
-## 2026-12-01 — PDFium migration step 2: PyMuPDF reference outputs (not committed)
+## 2026-12-01 — PDFium migration step 2: PyMuPDF reference outputs
 - Release direction confirmed: MIT licence (copyright KasGitfolio) via the PDFium migration; LICENSE added later.
 - `tests/reference/pymupdf_reference.json` preserves PyMuPDF 1.28.2's results (text, code/scanned flags, figures,
   110-dpi preview sizes) for 12 synthetic fixtures defined in code (`tests/reference_fixtures.py`); regenerated with
@@ -111,6 +110,17 @@ been exercised with a fake model).
 - `tests/test_pdf_reference.py` (37 tests, no PyMuPDF import): PDFium matches PyMuPDF exactly on 9 fixtures; on 3
   layout fixtures (multi-paragraph columns, narrow gutter, spaced table) all words, flags and figures match and only
   line grouping differs (documented per fixture). Full suite: 222 passed, 1 skipped on both engines.
+
+## 2026-12-01 — Open-source release 0.1.0
+- PDFium is the only PDF engine; PyMuPDF (AGPL) and the `AITUTOR_PDF_ENGINE` switch removed; shared helpers moved to
+  `aitutor/pdf_common.py`. Licensed MIT (`LICENSE`), with `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `CONTRIBUTING.md`.
+- `requirements.txt` (runtime, capped) / `requirements-dev.txt` (tests); default data folder anchored to the app
+  folder; app renamed "Program Study Tutor" in the UI; README rewritten for new users (install, API key,
+  configuration, OCR, data/backups/privacy, limitations, troubleshooting); `.env.example` is a documented reference.
+- Verification: full suite without PyMuPDF installed; 12 PyMuPDF reference comparisons; clean clone + fresh Python
+  3.12 install + real server run with synthetic PDFs over HTTP; GitHub Actions CI on Windows.
+- **Still open:** live run against the real Anthropic API (needs a key) and the numbers-only comparison on real
+  lecture PDFs (script ready); OCR with a real Tesseract install.
 
 ## Not verified yet / known gaps
 - Very large text (140–150%) on a short screen (≈720px tall): the panel fits (tested), but the sidebar's nav links

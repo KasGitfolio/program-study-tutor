@@ -21,7 +21,7 @@ RECORDED = REFERENCE["fixtures"]
 
 @pytest.fixture
 def settings(tmp_path):
-    s = Settings(data_dir=tmp_path / "data", pdf_engine="pdfium", tesseract_cmd=str(tmp_path / "no-tesseract.exe"))
+    s = Settings(data_dir=tmp_path / "data", tesseract_cmd=str(tmp_path / "no-tesseract.exe"))
     s.ensure_dirs()
     return s
 

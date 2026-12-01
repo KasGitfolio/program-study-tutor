@@ -22,7 +22,7 @@ LECTURE_PDF = [
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    monkeypatch.setenv("TESSDATA_PREFIX", str(tmp_path / "no-tessdata"))  # force "no OCR" deterministically
+    monkeypatch.setenv("AITUTOR_TESSERACT_CMD", str(tmp_path / "no-tesseract.exe"))  # force "no OCR" deterministically
     settings = Settings(data_dir=tmp_path / "data")
     llm = FakeLLM()
     app = create_app(settings, llm)

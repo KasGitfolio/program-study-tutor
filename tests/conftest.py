@@ -43,6 +43,8 @@ config.Settings.__post_init__ = _guarded_post_init
 def isolated_data_dir(tmp_path, monkeypatch):
     # A Settings() created without an explicit data_dir gets a fresh temporary folder for every test.
     monkeypatch.setenv("AITUTOR_DATA_DIR", str(tmp_path / "default-data"))
+    # OCR is off unless a test asks for it, so results are the same on machines with and without Tesseract.
+    monkeypatch.setenv("AITUTOR_TESSERACT_CMD", str(tmp_path / "no-tesseract.exe"))
 
 
 @pytest.fixture(autouse=True)

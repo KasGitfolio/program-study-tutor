@@ -1,80 +1,195 @@
 # Program Study Tutor
 
-A local-first study tutor for software-engineering lectures. Upload your lecture PDFs, then:
+A local study tutor for software-engineering (and other) lectures. Upload your lecture PDFs and the app turns them
+into a searchable library with spaced-repetition flashcards. With your own Anthropic API key it also becomes an AI
+tutor that answers questions with page citations to your slides.
 
-- **Ask the tutor:** answers are grounded in your slides with page citations. Click a citation to see the
-  slide. Anything outside your material is labeled "Beyond the lecture". Modes: explain, Socratic, quiz,
-  summarize, go deeper.
-- **Flashcards:** generate them from a lecture, edit and accept them, then review with SM-2 spaced repetition.
-- **Dashboard:** cards due, 7-day forecast, streak, study time, and retention by lecture, course and topic.
-- **Refresh / learn further:** a one-page recap per lecture, plus suggestions for what to learn next.
+Everything runs on your own computer. Your PDFs and study data stay in a local folder; the only thing sent over the
+internet is the lecture text needed for an AI request, sent directly to Anthropic with **your** API key.
 
-All data stays on your machine (`data/`). The only thing sent out is the lecture text needed for each
-request to the Anthropic API.
+## Features
+
+**Without an API key**
+- **Library:** courses, lectures and tags; upload PDFs (several at once).
+- **PDF reading:** text per page with page numbers, code examples kept as formatted code blocks, figures extracted,
+  page previews, detection of scanned pages.
+- **Search** across all your slides.
+- **Flashcards:** write your own cards, organise them in decks, and review them with spaced repetition (SM-2).
+- **Dashboard:** cards due, 7-day forecast, streak, study time and retention by lecture, course and topic.
+- **Display options:** light / dark / auto theme and text size from 85 % to 150 %.
+
+**With your Anthropic API key**
+- **Tutor chat** grounded in your slides, with clickable page citations
+  (modes: explain, Socratic, quiz me, summarize, go deeper; beginner / intermediate / advanced).
+  Anything outside your material is labelled "Beyond the lecture".
+- **AI flashcards:** generate card drafts from a lecture, review and edit them, then accept the ones you want.
+- **Recap** of a lecture and **Learn further** suggestions.
+- **Usage page:** tokens and cost per feature, with monthly and per-session spending caps.
+
+**Optional**
+- **OCR for scanned PDFs** if you install [Tesseract](#optional-ocr-for-scanned-pdfs).
 
 ## Requirements
 
-- Python 3.11 or newer is required by the dependencies. Python 3.12.16 and 3.15.0 have been tested; other versions have not been tested.
-- An [Anthropic API key](https://console.anthropic.com/settings/keys) for the AI features (you pay for your own usage)
-- Optional: Node.js (JavaScript tests), Chrome or Edge (browser tests), Tesseract (OCR for scanned PDFs)
+- **Windows 10 or 11.** (Other systems are untested; see [Limitations](#limitations).)
+- **Python 3.11 or newer.** Tested with Python 3.12 and 3.15.
+- **An Anthropic API key** for the AI features only. You pay Anthropic for your own usage.
+- Optional: [Tesseract OCR](#optional-ocr-for-scanned-pdfs) for scanned PDFs.
 
-## Setup (Windows PowerShell)
+## Installation (Windows PowerShell)
+
+1. **Install Python** from [python.org](https://www.python.org/downloads/windows/) if you don't have it. In the
+   installer, tick **"Add python.exe to PATH"**. Check it works in a new PowerShell window:
+
+   ```powershell
+   py --version
+   ```
+
+2. **Download the app.** Either click **Code → Download ZIP** on GitHub and unzip it, or with Git:
+
+   ```powershell
+   git clone https://github.com/KasGitfolio/program-study-tutor.git
+   cd program-study-tutor
+   ```
+
+3. **Create a virtual environment and install the dependencies** (inside the app folder):
+
+   ```powershell
+   py -3 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+
+4. **Start the app:**
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m aitutor
+   ```
+
+   Then open **http://127.0.0.1:8765** in your browser. Keep the PowerShell window open while you use the app;
+   press `Ctrl+C` in it to stop the app.
+
+Next time, only step 4 is needed (from the app folder).
+
+## Connecting your Anthropic API key (for the AI features)
+
+1. Create a key in the [Anthropic Console](https://console.anthropic.com/settings/keys) (this needs an Anthropic
+   account with credit).
+2. On first launch the app shows a welcome screen. Paste the key and press **Connect**. The app checks it with a
+   free request and saves it in **Windows Credential Manager** for your Windows account.
+3. You can skip this and add, replace or remove the key later under **Settings**.
+
+Your key never leaves your computer except to call Anthropic, and it is never stored in the browser, the database,
+files or logs; Settings only shows whether the AI is connected. Each person who installs the app uses **their own**
+key and pays for their own usage. (Advanced: an `ANTHROPIC_API_KEY` environment variable, if set, is used instead
+of the saved key.)
+
+## Using the app
+
+1. **Library → Add course**, then **Add lecture**.
+2. Open the lecture and **upload** its PDF(s). Processing takes a few seconds per document; the lecture page shows
+   the extracted pages, code blocks and figures.
+3. **Tutor:** ask questions about a lecture, a course or your whole library. Click a citation such as
+   `[Lecture 4: Testing, p. 12]` to see that slide.
+4. **Flashcards:** add cards yourself or use **Generate with AI**; AI cards arrive as drafts that you accept or
+   reject. **Review** shows the cards that are due; rate each one (Didn't know / Hard / Knew it / Easy).
+5. **Dashboard** shows what is due and how you are doing. **Usage** shows AI costs and lets you set caps.
+
+## Configuration
+
+All settings are optional environment variables; `.env.example` lists every one with its default. The app does
+**not** read `.env` files. Set a variable in the PowerShell window before starting the app:
 
 ```powershell
-git clone https://github.com/KasGitfolio/program-study-tutor.git
-cd program-study-tutor
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:AITUTOR_EFFORT = "low"          # cheaper AI answers
+$env:AITUTOR_PORT = "8800"           # if port 8765 is already in use
 .\.venv\Scripts\python.exe -m aitutor
 ```
 
-Open http://127.0.0.1:8765. On first launch a welcome screen asks for your **Anthropic API key**
-(create one in the [Anthropic Console](https://console.anthropic.com/settings/keys)). Paste it and press
-**Connect**: the app checks it with a free request to Anthropic and stores it in **Windows Credential Manager**.
-Next time the app opens straight to the dashboard. Replace or remove the key any time under **Settings**.
+To make a setting permanent use `setx AITUTOR_EFFORT low` and open a new PowerShell window.
 
-Your key is never stored in the browser, in the database, in files or in logs, and the app never sends it back to
-the page; Settings only shows whether the AI is connected. (Advanced: an `ANTHROPIC_API_KEY` environment
-variable, if set, takes precedence over the saved key.)
+| Variable | Default | Meaning |
+|---|---|---|
+| `AITUTOR_MODEL` | `claude-sonnet-5-5` | Claude model, e.g. `claude-opus-5-5` for stronger (pricier) answers |
+| `AITUTOR_EFFORT` | `medium` | `low`, `medium` or `high` |
+| `AITUTOR_DATA_DIR` | the `data` folder in the app folder | Where your library is stored |
+| `AITUTOR_PORT` | `8765` | Port on 127.0.0.1 |
+| `AITUTOR_MAX_UPLOAD_MB` / `AITUTOR_MAX_PAGES` | `50` / `600` | Upload limits per PDF |
+| `AITUTOR_MONTHLY_BUDGET_USD` / `AITUTOR_SESSION_BUDGET_USD` | `20` / `2` | Default spending caps (0 = no cap) |
+| `AITUTOR_TESSERACT_CMD` | auto | Path to `tesseract.exe` for OCR |
+| `AITUTOR_MAX_PREVIEW_PIXELS` | `25000000` | Largest preview/figure bitmap (10,000 to 500,000,000) |
 
-Other settings (model, effort, limits, budgets) are environment variables listed in `.env.example`.
+## Optional: OCR for scanned PDFs
 
-**Optional OCR for scanned PDFs:** install [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki),
-set `TESSDATA_PREFIX` to its `tessdata` folder, restart, and click **Re-process** on the flagged PDF.
+Pages that are just images (scanned slides) have no text to read. The app flags them ("needs OCR"). To read them:
 
-**PDF engine (being evaluated):** PDFs are read with PyMuPDF by default. A permissively licensed engine based on
-PDFium can be tried with `AITUTOR_PDF_ENGINE=pdfium`. With it, OCR uses the same Tesseract install through
-`pytesseract`; if `tesseract.exe` is not on `PATH` or in `C:\Program Files\Tesseract-OCR`, set
-`AITUTOR_TESSERACT_CMD` to its full path. The app works without Tesseract; scanned pages are then flagged.
+1. Install Tesseract, e.g. the [UB Mannheim Windows installer](https://github.com/UB-Mannheim/tesseract/wiki)
+   (keep the default folder `C:\Program Files\Tesseract-OCR` and the English language data).
+2. Restart the app. If Tesseract is installed elsewhere, set `AITUTOR_TESSERACT_CMD` to the full path of
+   `tesseract.exe` first.
+3. Click **Re-process** on the flagged PDF.
 
-## Display settings
+OCR is optional and English only; everything else works without it.
 
-Click **Display** at the bottom of the sidebar (top-right on small screens) to switch between **Light**, **Dark**
-and **Auto** (follows your operating system), and to make text larger or smaller (85–150%). The whole layout
-scales with the text. Settings are saved in your browser.
+## Your data, backups and privacy
 
-## Tests
+- Your library is stored in the **`data` folder inside the app folder** (or `AITUTOR_DATA_DIR`): the database
+  `aitutor.db`, your uploaded PDFs (`files`), extracted figures and previews (`figures`) and automatic backups made
+  before database upgrades (`backups`).
+- **Back up** by copying the `data` folder while the app is stopped. **Moving** to a new version: keep (or copy
+  back) the `data` folder.
+- **Uninstall** by deleting the app folder (this also deletes `data` unless you moved it), and optionally remove the
+  saved key under Settings first (or delete the "AITutor" entry in Windows Credential Manager).
+- What is sent to Anthropic: for AI features only, the relevant lecture text (sometimes the whole lecture), your
+  question or request, and recent chat history. See Anthropic's privacy policy for how API data is handled.
+- The `data` folder, databases, PDFs and `.env` files are excluded from Git, so they are never uploaded if you
+  work with a Git clone.
+
+## Costs
+
+The default model is `claude-sonnet-5-5` ($2 / $10 per million input / output tokens, as of December 2026).
+Lecture chats send the whole lecture once and then read it from Anthropic's prompt cache, which is much cheaper.
+The **Usage** page shows tokens and cost per feature and lets you set monthly and per-session caps. To spend less,
+set `AITUTOR_EFFORT=low`; for harder material `AITUTOR_MODEL=claude-opus-5-5` ($4 / $20) gives stronger answers.
+Prices can change; check Anthropic's pricing page.
+
+## Limitations
+
+- Built and tested on **Windows**. macOS/Linux may work (the key is stored with the system keyring) but are untested.
+- **PDF only.** Scanned pages need Tesseract (English). Password-protected and damaged PDFs are rejected.
+- PDF text layout is reconstructed heuristically: unusual layouts (dense tables, multi-column handouts, vertical
+  text) may come out in a different order; code is detected from monospace fonts.
+- **AI answers can be wrong.** Citations point to your slides so you can check them; material outside your slides is
+  labelled.
+- Only the Anthropic (Claude) API is supported.
+- Meant for **one person on one computer**. It has no user accounts and must not be exposed to a network.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `py` or `python` is not recognised | Install Python from python.org with "Add python.exe to PATH", then open a new PowerShell window. |
+| `Activate.ps1 cannot be loaded` | Not needed: the commands above call `.\.venv\Scripts\python.exe` directly. |
+| Port 8765 already in use | Another copy is running, or use another port: `$env:AITUTOR_PORT = "8800"`. |
+| "That doesn't look like an Anthropic API key" / key rejected | Copy the whole key from the Anthropic Console (it starts with `sk-ant-`); check it isn't revoked and the account has credit. |
+| AI features say "Not connected" | Add your key under **Settings**. |
+| "Budget reached" | Raise or remove the cap on the **Usage** page. |
+| A PDF is "needs OCR" | It contains scanned pages; see [OCR](#optional-ocr-for-scanned-pdfs). |
+| A PDF is rejected as damaged or password-protected | Open it in a PDF viewer and re-save / print it to a new PDF without a password, then upload that. |
+| Could not save to the credential store | Run the app as your normal Windows user, or set `ANTHROPIC_API_KEY` for that session instead. |
+| My library is empty after updating | Make sure the new version uses the same `data` folder (copy it into the new app folder or set `AITUTOR_DATA_DIR`). |
+
+## Development
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Tests use a fake LLM and never call the API. If Node.js is installed, `pytest` also runs the JavaScript unit tests
-(`node --test tests/js`), and if Chrome or Edge is installed it also runs a headless-browser layout check of the
-Display panel (set `CHROME_PATH` to pick a browser; it's skipped otherwise).
-
-## Cost
-
-The default model is `claude-sonnet-5-5` ($2 / $10 per million input / output tokens). Lecture chats send
-the whole lecture once and then read it from the prompt cache, which is much cheaper. The **Usage** page
-shows tokens and cost per feature and lets you set monthly and per-session caps. To spend less, set
-`AITUTOR_EFFORT=low`. For harder material, `AITUTOR_MODEL=claude-opus-5-5` ($4 / $20) gives stronger answers.
-
-## Your data and Git
-
-Your database, uploaded PDFs, backups and API key are never part of this repository: `data/`, databases, PDFs
-(except the curated `sample_data/` folder) and `.env` files are excluded by `.gitignore`.
+Tests use synthetic PDFs and a fake AI model: they never call the API and never touch your `data` folder. With
+Node.js installed they also run the JavaScript tests; with Chrome or Edge, a headless-browser layout check. See
+`CONTRIBUTING.md` and `CLAUDE.md` for the project layout and rules.
 
 ## Licence
 
-No licence has been chosen yet. Until one is added, all rights are reserved.
+[MIT](LICENSE) © 2026 KasGitfolio. Third-party packages are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Security issues: see [SECURITY.md](SECURITY.md).

@@ -6,13 +6,13 @@ Each entry: the choice, why, and what would make us revisit it.
 
 | Area | Choice | Why | Revisit if |
 |---|---|---|---|
-| Language | Python ≥ 3.11 (dependency minimum); test suite verified on 3.12.16 and 3.15.0 (development version) on 2026-12-01; other versions untested | Best PDF tooling (PyMuPDF), first-party Anthropic SDK, simple local run | Need a packaged desktop app (consider Tauri/Electron shell) |
+| Language | Python ≥ 3.11 (dependency minimum); test suite verified on 3.12.16 and 3.15.0 (development version) on 2026-12-01; other versions untested | Good PDF tooling (PDFium via pypdfium2), first-party Anthropic SDK, simple local run | Need a packaged desktop app (consider Tauri/Electron shell) |
 | Web framework | FastAPI + Uvicorn | Typed request models (pydantic), streaming responses, easy TestClient | — |
 | Frontend | Vanilla JS SPA in `aitutor/static`, no build step; one CSS file with design tokens (light/dark) | Zero toolchain, small, strict CSP possible (no inline scripts, no CDNs) | UI grows past ~3k lines → consider a framework with a build (now ~1.6k lines of JS) |
-| Storage | SQLite (WAL) in `data/aitutor.db`, files on disk in `data/files` | Local-first, single file, zero ops | Multi-device sync is wanted |
+| Storage | SQLite (WAL) in `data/aitutor.db`, files on disk in `data/files`; `data/` sits next to `aitutor/` (fixed, not the working directory; `AITUTOR_DATA_DIR` overrides) | Local-first, single file, zero ops; anchoring means starting the app from another folder never opens an empty library | Multi-device sync is wanted |
 | Search | SQLite FTS5 (porter stemmer, bm25) | Built in, fast, no extra service; good enough for lecture-sized corpora | Paraphrase-style questions miss too often → add embeddings (see roadmap) |
-| PDF parsing | PyMuPDF (`pymupdf`), default; **migrating to PDFium** (`pypdfium2` + Pillow) behind `AITUTOR_PDF_ENGINE=pdfium` | PyMuPDF: per-span font info, images, rendering, OCR hook. PDFium: same features, permissive licences (Apache-2.0/BSD) so the project can be MIT | Migration phase 1 done 2026-12-01 (see below); default not switched yet |
-| OCR | PyMuPDF → Tesseract; PDFium engine: `pytesseract` → external Tesseract. Only if installed | No heavy dependency by default; scanned pages are flagged `needs_ocr` otherwise | — |
+| PDF parsing | PDFium via `pypdfium2` + Pillow (only engine since 2026-12-01; PyMuPDF removed) | Permissive licences (Apache-2.0/BSD, MIT-CMU) so the project can be MIT; per-character fonts and positions, images, rendering | Text extraction too slow for very large documents → optimise `_read_chars` (bulk text, per-object caching) |
+| OCR | `pytesseract` → externally installed Tesseract, only if present (`AITUTOR_TESSERACT_CMD`) | No heavy dependency by default; scanned pages are flagged `needs_ocr` otherwise | — |
 | LLM | Anthropic Messages API, `claude-sonnet-5-5`, effort `medium` | Half Opus 5.5's price, capable enough for tutoring; switched from Opus 5.5 on 2026-11-30 at the user's request to cut cost | Answers/cards too weak → `AITUTOR_MODEL=claude-opus-5-5`; costs still high → `AITUTOR_EFFORT=low` |
 | SRS | SM-2 (four-button Anki-style variant) | Simple, well understood, easy to test as pure functions | Want better retention modelling → FSRS (`srs.py` is isolated so it can be swapped) |
 
@@ -108,7 +108,8 @@ Each entry: the choice, why, and what would make us revisit it.
   Chosen: **pypdfium2 alone** (text, fonts, positions, images, previews) + Pillow; OCR optional via pytesseract and an
   externally installed Tesseract; ReportLab for synthetic test PDFs only. Rejected: pdfplumber/pdfminer.six (about 5x
   slower than PDFium text, 1.9 GB peak on 400 pages unless pages are closed, collapses aligned spaces in code, adds
-  `cryptography`) and qpdf repair (not needed for now). Selected with `AITUTOR_PDF_ENGINE` (default `pymupdf`).
+  `cryptography`) and qpdf repair (not needed for now). **Completed 2026-12-01:** after the reference-output step,
+  PDFium became the only engine; PyMuPDF and the `AITUTOR_PDF_ENGINE` switch were removed and the project licensed MIT.
   - **Text:** real characters only (PDFium's generated spaces/newlines ignored); characters outside the BMP (emoji,
     math alphanumerics) arrive as two UTF-16 surrogate halves on Windows and are joined per index (a whole-page
     string was rejected: its index alignment differs where wchar_t is 32-bit); lone halves are dropped. Rows by
@@ -146,3 +147,9 @@ Each entry: the choice, why, and what would make us revisit it.
   - **Measured on synthetic PDFs:** identical text/code/scanned/figure output to PyMuPDF on all parity fixtures;
     text extraction ≈ 15x slower than PyMuPDF (400 text-heavy pages: 9.4 s vs 0.6 s), similar memory (≈ 68 vs 61 MB);
     previews ≈ 40 % faster.
+- **Open-source release (2026-12-01):** MIT licence (`LICENSE`, copyright KasGitfolio); only permissive runtime
+  dependencies (listed with attributions in `THIRD_PARTY_NOTICES.md`); `requirements.txt` holds runtime packages with
+  upper bounds on the next major version, `requirements-dev.txt` adds test tools (pytest, httpx, ReportLab) so they are
+  never installed for users. No lockfile yet (revisit if installs break). `.env` files are deliberately not loaded:
+  settings are plain environment variables, which keeps the API key out of files. CI: GitHub Actions on Windows runs
+  the full suite on Python 3.12 and 3.15.

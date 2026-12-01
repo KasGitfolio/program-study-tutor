@@ -1,9 +1,9 @@
 """PDFium engine (AITUTOR_PDF_ENGINE=pdfium): validation, text layout, code blocks, figures, previews, encryption,
-damaged files, scanned pages, optional OCR, thread safety, API wiring and parity with PyMuPDF.
+damaged files, scanned pages, optional OCR, thread safety and API wiring. (Comparison with PyMuPDF results:
+test_pdf_reference.py.)
 All PDFs are synthetic and generated in the test."""
 from __future__ import annotations
 
-import importlib.util
 import io
 import os
 import sys
@@ -31,7 +31,7 @@ PROSE = "This page explains the architecture of the system."  # long enough that
 def settings(tmp_path, monkeypatch):
     monkeypatch.setenv("TESSDATA_PREFIX", str(tmp_path / "no-tessdata"))
     pdf_pdfium._ocr_cache.clear()
-    s = Settings(data_dir=tmp_path / "data", pdf_engine="pdfium", tesseract_cmd=str(tmp_path / "no-tesseract.exe"))
+    s = Settings(data_dir=tmp_path / "data", tesseract_cmd=str(tmp_path / "no-tesseract.exe"))
     s.ensure_dirs()
     return s
 
@@ -47,16 +47,6 @@ def text_of(settings, *pages) -> str:
 
 
 # ------------------------------------------------------------------ settings
-
-def test_engine_setting_defaults_to_pymupdf_and_validates(monkeypatch):
-    monkeypatch.delenv("AITUTOR_PDF_ENGINE", raising=False)
-    assert Settings().pdf_engine == "pymupdf"
-    assert Settings(pdf_engine=" PDFium ").pdf_engine == "pdfium"
-    monkeypatch.setenv("AITUTOR_PDF_ENGINE", "pdfium")
-    assert Settings().pdf_engine == "pdfium"
-    with pytest.raises(ValueError, match="AITUTOR_PDF_ENGINE"):
-        Settings(pdf_engine="ghostscript")
-
 
 @pytest.mark.parametrize("raw", ["0", "-1", "abc", "2.5e7", "", "9999", "500000001", 0, -5, True])
 def test_invalid_preview_pixel_limit_is_rejected(raw):
@@ -210,7 +200,7 @@ def test_lone_surrogate_is_dropped_instead_of_breaking_the_document(settings):
 
 def test_document_with_emoji_is_processed_and_stored(tmp_path, monkeypatch):
     monkeypatch.setenv("TESSDATA_PREFIX", str(tmp_path / "none"))
-    s = Settings(data_dir=tmp_path / "data", pdf_engine="pdfium", tesseract_cmd=str(tmp_path / "missing.exe"))
+    s = Settings(data_dir=tmp_path / "data", tesseract_cmd=str(tmp_path / "missing.exe"))
     data = tounicode_pdf(b"Smile A and math B here", {b"41": b"D83DDE00", b"42": b"D835DC65"})
     with TestClient(create_app(s, FakeLLM()), base_url=BASE_URL) as client:
         course = client.post("/api/courses", json={"name": "SE"}).json()
@@ -527,7 +517,7 @@ def test_ocr_unavailable_when_the_executable_is_not_tesseract(settings):
 
 def test_ocr_reads_a_scanned_page(tmp_path):
     # Checked at run time (not at collection), with a temporary data folder.
-    s = Settings(data_dir=tmp_path / "data", pdf_engine="pdfium")
+    s = Settings(data_dir=tmp_path / "data", tesseract_cmd="")  # "" = find Tesseract on PATH / default folder
     if not pdf_pdfium.ocr_available(s):
         pytest.skip("Tesseract OCR is not installed (OCR is optional)")
     s.ensure_dirs()
@@ -575,10 +565,10 @@ LECTURE = [
 
 def test_api_end_to_end_with_pdfium_engine(tmp_path, monkeypatch):
     monkeypatch.setenv("TESSDATA_PREFIX", str(tmp_path / "none"))
-    s = Settings(data_dir=tmp_path / "data", pdf_engine="pdfium", tesseract_cmd=str(tmp_path / "missing.exe"))
+    s = Settings(data_dir=tmp_path / "data", tesseract_cmd=str(tmp_path / "missing.exe"))
     with TestClient(create_app(s, FakeLLM()), base_url=BASE_URL) as client:
         health = client.get("/api/health").json()
-        assert health["pdf_engine"] == "pdfium" and health["ocr"] is False
+        assert health["ocr"] is False
         course = client.post("/api/courses", json={"name": "SE"}).json()
         lec = client.post("/api/lectures", json={"course_id": course["id"], "title": "Testing", "number": 1}).json()
         files = [("files", ("lecture.pdf", make_pdf(LECTURE), "application/pdf")),
@@ -602,38 +592,3 @@ def test_api_end_to_end_with_pdfium_engine(tmp_path, monkeypatch):
         img = client.get(f"/api/lectures/{lec['id']}/page-image", params={"page": 2})
         assert img.status_code == 200 and img.headers["content-type"] == "image/png"
         assert Image.open(io.BytesIO(img.content)).size in ((909, 1286), (910, 1287))
-
-
-# ------------------------------------------------------------------ parity with the current PyMuPDF engine
-
-PARITY_FIXTURES = {
-    "integration_lecture": [
-        {"text": "Lecture 1: Software Testing\nWhy we test software."},
-        {"text": "Unit tests verify a single unit in isolation.\nThey should be fast and deterministic."},
-        {"text": "Mocks replace real dependencies such as databases.",
-         "code": "def test_add():\n    assert add(2, 3) == 5\n    assert add(-1, 1) == 0"},
-        {"image": True},
-    ],
-    "patterns": [
-        {"text": "Lecture 2: Design Patterns\nAgenda"},
-        {"text": "The Observer pattern lets subjects notify observers about state changes."},
-        {"text": "Diagram of the Strategy pattern", "image": True},
-    ],
-    "nested_code": [
-        {"text": "Recursion", "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)"},
-    ],
-}
-
-
-@pytest.mark.skipif(importlib.util.find_spec("pymupdf") is None, reason="PyMuPDF not installed")
-@pytest.mark.parametrize("name", sorted(PARITY_FIXTURES))
-def test_same_output_as_pymupdf(settings, tmp_path, name):
-    path = settings.files_dir / f"{name}.pdf"
-    path.write_bytes(make_pdf(PARITY_FIXTURES[name]))
-    old = ingest.extract_document(path, tmp_path / "old_figs", try_ocr=False)  # current default engine
-    new = ingest.extract_document(path, tmp_path / "new_figs", try_ocr=False, settings=settings)
-    assert [(p["text"], p["has_code"], p["is_scanned"]) for p in new.pages] == \
-           [(p["text"], p["has_code"], p["is_scanned"]) for p in old.pages]
-    assert [(f["page_number"], f["width"], f["height"]) for f in new.figures] == \
-           [(f["page_number"], f["width"], f["height"]) for f in old.figures]
-    assert (new.page_count, new.scanned_pages, new.needs_ocr) == (old.page_count, old.scanned_pages, old.needs_ocr)
