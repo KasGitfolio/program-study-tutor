@@ -2,7 +2,6 @@
 Does not need PyMuPDF, so the comparison keeps working after PyMuPDF is removed. Synthetic fixtures only."""
 from __future__ import annotations
 
-import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -13,7 +12,7 @@ from PIL import Image
 from aitutor import ingest
 from aitutor.config import Settings
 
-from .reference_fixtures import FIXTURES
+from .reference_fixtures import FIXTURES, content_digest
 
 REFERENCE = json.loads((Path(__file__).parent / "reference" / "pymupdf_reference.json").read_text(encoding="utf-8"))
 RECORDED = REFERENCE["fixtures"]
@@ -42,10 +41,15 @@ def test_reference_covers_every_fixture():
 
 
 @pytest.mark.parametrize("name", sorted(FIXTURES))
-def test_fixture_bytes_are_unchanged(name):
-    # The recorded results belong to these exact bytes. A change (e.g. a ReportLab upgrade) is reported here, so a
-    # failure elsewhere can be told apart from an engine regression.
-    assert hashlib.sha256(FIXTURES[name].build()).hexdigest() == RECORDED[name]["sha256"], (
+def test_fixture_content_is_unchanged(name):
+    # The recorded results belong to this fixture content. A change (e.g. a ReportLab upgrade) is reported here, so a
+    # failure elsewhere can be told apart from an engine regression. Compares decoded stream contents, because the raw
+    # bytes depend on the Python build's zlib (3.12 and 3.15 differ). Encrypted fixtures have no content digest; the
+    # exact-match test below still checks them in full.
+    expected = RECORDED[name]["content_sha256"]
+    if expected is None:
+        pytest.skip("encrypted fixture: covered by the exact-match test")
+    assert content_digest(FIXTURES[name].build()) == expected, (
         f"{name}: the synthetic fixture changed since the PyMuPDF reference was recorded")
 
 

@@ -1,7 +1,7 @@
 {
  "generator": "PyMuPDF 1.28.2",
  "generated": "2026-12-01",
- "note": "Synthetic fixtures only (tests/reference_fixtures.py). Do not edit by hand.",
+ "note": "Synthetic fixtures only (tests/reference_fixtures.py). PyMuPDF results recorded with PyMuPDF 1.28.2 before it was removed; do not edit by hand. sha256 = exact fixture bytes on the recording Python (3.15); content_sha256 = decoded stream contents, comparable on any Python version (null for encrypted PDFs).",
  "fixtures": {
   "lecture_with_scanned_page": {
    "identical": true,
@@ -50,7 +50,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "b697905ef7ee9a0b138f4d796c57289f6714d5779580edc05cced9f7925e076e"
   },
   "patterns_with_figure_page": {
    "identical": true,
@@ -96,7 +97,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "d2412f5c807c0f59e07f6686ff190b981362d52f49f0165532c490e9b0501511"
   },
   "nested_code": {
    "identical": true,
@@ -118,7 +120,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "1d7ce7f76620601a4e089f8b3298f7eeb6f7ff766074898fb0810c68d2303ff4"
   },
   "code_aligned_and_figures": {
    "identical": true,
@@ -169,7 +172,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "eda0a941ce6612d30810170b4ad72975b5e0d3c428fd6e9e9ef9760c4de15c1e"
   },
   "owner_password_only": {
    "identical": true,
@@ -191,7 +195,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": null
   },
   "emoji_and_math_symbols": {
    "identical": true,
@@ -213,7 +218,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "2949909e19b3c15bfab8c8085bae711bfe333c55f64f659e9780d39a8f87755c"
   },
   "multi_page_notes": {
    "identical": true,
@@ -334,7 +340,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "d59bb9f69d2eac91095736175bdd4cb4890a47636c8594cef3ecbfbef0af71fc"
   },
   "letter_spaced_heading": {
    "identical": true,
@@ -356,7 +363,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "32b607bd5499ae63926a9d0ee6f863246f7415b1e305a65d2e9b5f384e568416"
   },
   "monospaced_font_with_neutral_name": {
    "identical": true,
@@ -378,7 +386,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "a0ff458b739c84cb675de99291a67a95e9423a2b6adec410f91ea266646f6e04"
   },
   "columns_with_several_paragraphs": {
    "identical": false,
@@ -400,7 +409,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "d3f3d8ca2aec83e5fea4f43b445d0d86d469514c6b5245b68f77965cc8f4aefa"
   },
   "narrow_gutter_columns": {
    "identical": false,
@@ -422,7 +432,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "cc2211ee58a201a875d7d13d9419bf434ff2709a2e7d861fde813a7cc7baa006"
   },
   "spaced_table": {
    "identical": false,
@@ -444,7 +455,8 @@
      910,
      1287
     ]
-   ]
+   ],
+   "content_sha256": "940142bb07222b282289e7a4d97a1321483980c8da89a7a2ea25b8a5bda2c2b4"
   }
  }
 }

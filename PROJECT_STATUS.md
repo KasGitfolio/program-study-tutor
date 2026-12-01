@@ -118,7 +118,8 @@ been exercised with a fake model).
   folder; app renamed "Program Study Tutor" in the UI; README rewritten for new users (install, API key,
   configuration, OCR, data/backups/privacy, limitations, troubleshooting); `.env.example` is a documented reference.
 - Verification: full suite without PyMuPDF installed; 12 PyMuPDF reference comparisons; clean clone + fresh Python
-  3.12 install + real server run with synthetic PDFs over HTTP; GitHub Actions CI on Windows.
+  3.12 install + real server run with synthetic PDFs over HTTP; GitHub Actions CI on Windows. The clean-clone run found that
+  fixture byte checks differ between Python 3.12 and 3.15 (different zlib); they now compare decoded content.
 - **Still open:** live run against the real Anthropic API (needs a key) and the numbers-only comparison on real
   lecture PDFs (script ready); OCR with a real Tesseract install.
 

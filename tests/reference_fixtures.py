@@ -7,6 +7,10 @@ marks a deliberate improvement where only the reading order / line splitting dif
 text is lost or added and that every other result matches."""
 from __future__ import annotations
 
+import base64
+import hashlib
+import re
+import zlib
 from dataclasses import dataclass
 from typing import Callable
 
@@ -14,6 +18,28 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 
 from .fakes import make_pdf
 from .pdf_fixtures import cmyk_jpeg, encrypted, image, neutral_font_pdf, pdf, top, tounicode_pdf
+
+
+_STREAM = re.compile(rb"stream\r?\n(.*?)endstream", re.S)
+
+
+def content_digest(data: bytes) -> str | None:
+    """SHA-256 of the decoded contents of every stream in the PDF. Unlike the raw bytes, this does not depend on the
+    zlib build of the Python that generated the fixture (Python 3.12 and 3.15 compress differently). None for
+    encrypted PDFs, whose streams can't be decoded without decrypting them."""
+    if b"/Encrypt" in data:
+        return None
+    h = hashlib.sha256()
+    for m in _STREAM.finditer(data):
+        head = data[max(0, m.start() - 400):m.start()]
+        head = head[head.rfind(b" obj"):]  # the dictionary of this stream object
+        raw = m.group(1).rstrip(b"\r\n")
+        if b"/ASCII85Decode" in head:
+            raw = base64.a85decode(raw.strip().removesuffix(b"~>"))
+        if b"/FlateDecode" in head:
+            raw = zlib.decompress(raw)
+        h.update(len(raw).to_bytes(8, "big") + raw)
+    return h.hexdigest()
 
 
 @dataclass(frozen=True)
