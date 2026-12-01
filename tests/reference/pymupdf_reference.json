@@ -1,0 +1,450 @@
+{
+ "generator": "PyMuPDF 1.28.2",
+ "generated": "2026-12-01",
+ "note": "Synthetic fixtures only (tests/reference_fixtures.py). Do not edit by hand.",
+ "fixtures": {
+  "lecture_with_scanned_page": {
+   "identical": true,
+   "note": "",
+   "sha256": "2e75126aad8ac8751a24463e4f2cc6578913d57927186490570d6cade4ddee24",
+   "page_count": 4,
+   "scanned_pages": 1,
+   "needs_ocr": true,
+   "pages": [
+    {
+     "text": "Lecture 1: Software Testing\nWhy we test software.",
+     "has_code": false,
+     "is_scanned": false
+    },
+    {
+     "text": "Unit tests verify a single unit in isolation.\nThey should be fast and deterministic.",
+     "has_code": false,
+     "is_scanned": false
+    },
+    {
+     "text": "Mocks replace real dependencies such as databases.\n\n```python\ndef test_add():\n    assert add(2, 3) == 5\n    assert add(-1, 1) == 0\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "",
+     "has_code": false,
+     "is_scanned": true
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "patterns_with_figure_page": {
+   "identical": true,
+   "note": "",
+   "sha256": "28a8fdef87a5bf419896364e94167a57313db00e01e8213cd579f760912b1782",
+   "page_count": 3,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Lecture 2: Design Patterns\nAgenda",
+     "has_code": false,
+     "is_scanned": false
+    },
+    {
+     "text": "The Observer pattern lets subjects notify observers about state changes.",
+     "has_code": false,
+     "is_scanned": false
+    },
+    {
+     "text": "Diagram of the Strategy pattern",
+     "has_code": false,
+     "is_scanned": false
+    }
+   ],
+   "figures": [
+    [
+     3,
+     400,
+     300
+    ]
+   ],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "nested_code": {
+   "identical": true,
+   "note": "",
+   "sha256": "fe17ef3471d37c3fb23f227cfb9b89c74b3ab5e17834164f172891cc6a2892a2",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Recursion\n\n```python\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n```",
+     "has_code": true,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "code_aligned_and_figures": {
+   "identical": true,
+   "note": "",
+   "sha256": "9c70e3e93c61799be4e8d12fa9c9a2df124b6047969de3652fa4f94f3d137da6",
+   "page_count": 3,
+   "scanned_pages": 1,
+   "needs_ocr": true,
+   "pages": [
+    {
+     "text": "Lecture 3: Recursion\n\nThis page explains the architecture of the system.\nExample in Python:\n\n```python\ndef fib(n):\n    if n < 2:\n        return n      # base case\n    return fib(n - 1) + fib(n - 2)\nx      = 1      # aligned\ncount  = 10     # columns\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Page 2 has a CMYK JPEG diagram of the call stack.",
+     "has_code": false,
+     "is_scanned": false
+    },
+    {
+     "text": "",
+     "has_code": false,
+     "is_scanned": true
+    }
+   ],
+   "figures": [
+    [
+     1,
+     400,
+     300
+    ],
+    [
+     2,
+     320,
+     240
+    ]
+   ],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "owner_password_only": {
+   "identical": true,
+   "note": "",
+   "sha256": "0de462528459df5f2a01869f1a5c6d754d25ac3c32ee50b464966ea675109a19",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Encrypted lecture notes",
+     "has_code": false,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "emoji_and_math_symbols": {
+   "identical": true,
+   "note": "",
+   "sha256": "9f83a936915af3d0c1bece94c5352f5f68631f7143d117f8b25951c8d6afb27b",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Smile 😀 and math 𝑥 here",
+     "has_code": false,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "multi_page_notes": {
+   "identical": true,
+   "note": "",
+   "sha256": "a9419f7cdc20c4d48f9a8cb866330be2647ab1cceee0b13eed5cf4e99c4d5b0d",
+   "page_count": 12,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Section 1: Software maintenance\n\nLine 0 of section 1: refactoring keeps behaviour unchanged.\nLine 1 of section 1: refactoring keeps behaviour unchanged.\nLine 2 of section 1: refactoring keeps behaviour unchanged.\nLine 3 of section 1: refactoring keeps behaviour unchanged.\nLine 4 of section 1: refactoring keeps behaviour unchanged.\nLine 5 of section 1: refactoring keeps behaviour unchanged.\nLine 6 of section 1: refactoring keeps behaviour unchanged.\nLine 7 of section 1: refactoring keeps behaviour unchanged.\nLine 8 of section 1: refactoring keeps behaviour unchanged.\nLine 9 of section 1: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 2: Software maintenance\n\nLine 0 of section 2: refactoring keeps behaviour unchanged.\nLine 1 of section 2: refactoring keeps behaviour unchanged.\nLine 2 of section 2: refactoring keeps behaviour unchanged.\nLine 3 of section 2: refactoring keeps behaviour unchanged.\nLine 4 of section 2: refactoring keeps behaviour unchanged.\nLine 5 of section 2: refactoring keeps behaviour unchanged.\nLine 6 of section 2: refactoring keeps behaviour unchanged.\nLine 7 of section 2: refactoring keeps behaviour unchanged.\nLine 8 of section 2: refactoring keeps behaviour unchanged.\nLine 9 of section 2: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 3: Software maintenance\n\nLine 0 of section 3: refactoring keeps behaviour unchanged.\nLine 1 of section 3: refactoring keeps behaviour unchanged.\nLine 2 of section 3: refactoring keeps behaviour unchanged.\nLine 3 of section 3: refactoring keeps behaviour unchanged.\nLine 4 of section 3: refactoring keeps behaviour unchanged.\nLine 5 of section 3: refactoring keeps behaviour unchanged.\nLine 6 of section 3: refactoring keeps behaviour unchanged.\nLine 7 of section 3: refactoring keeps behaviour unchanged.\nLine 8 of section 3: refactoring keeps behaviour unchanged.\nLine 9 of section 3: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 4: Software maintenance\n\nLine 0 of section 4: refactoring keeps behaviour unchanged.\nLine 1 of section 4: refactoring keeps behaviour unchanged.\nLine 2 of section 4: refactoring keeps behaviour unchanged.\nLine 3 of section 4: refactoring keeps behaviour unchanged.\nLine 4 of section 4: refactoring keeps behaviour unchanged.\nLine 5 of section 4: refactoring keeps behaviour unchanged.\nLine 6 of section 4: refactoring keeps behaviour unchanged.\nLine 7 of section 4: refactoring keeps behaviour unchanged.\nLine 8 of section 4: refactoring keeps behaviour unchanged.\nLine 9 of section 4: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 5: Software maintenance\n\nLine 0 of section 5: refactoring keeps behaviour unchanged.\nLine 1 of section 5: refactoring keeps behaviour unchanged.\nLine 2 of section 5: refactoring keeps behaviour unchanged.\nLine 3 of section 5: refactoring keeps behaviour unchanged.\nLine 4 of section 5: refactoring keeps behaviour unchanged.\nLine 5 of section 5: refactoring keeps behaviour unchanged.\nLine 6 of section 5: refactoring keeps behaviour unchanged.\nLine 7 of section 5: refactoring keeps behaviour unchanged.\nLine 8 of section 5: refactoring keeps behaviour unchanged.\nLine 9 of section 5: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 6: Software maintenance\n\nLine 0 of section 6: refactoring keeps behaviour unchanged.\nLine 1 of section 6: refactoring keeps behaviour unchanged.\nLine 2 of section 6: refactoring keeps behaviour unchanged.\nLine 3 of section 6: refactoring keeps behaviour unchanged.\nLine 4 of section 6: refactoring keeps behaviour unchanged.\nLine 5 of section 6: refactoring keeps behaviour unchanged.\nLine 6 of section 6: refactoring keeps behaviour unchanged.\nLine 7 of section 6: refactoring keeps behaviour unchanged.\nLine 8 of section 6: refactoring keeps behaviour unchanged.\nLine 9 of section 6: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 7: Software maintenance\n\nLine 0 of section 7: refactoring keeps behaviour unchanged.\nLine 1 of section 7: refactoring keeps behaviour unchanged.\nLine 2 of section 7: refactoring keeps behaviour unchanged.\nLine 3 of section 7: refactoring keeps behaviour unchanged.\nLine 4 of section 7: refactoring keeps behaviour unchanged.\nLine 5 of section 7: refactoring keeps behaviour unchanged.\nLine 6 of section 7: refactoring keeps behaviour unchanged.\nLine 7 of section 7: refactoring keeps behaviour unchanged.\nLine 8 of section 7: refactoring keeps behaviour unchanged.\nLine 9 of section 7: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 8: Software maintenance\n\nLine 0 of section 8: refactoring keeps behaviour unchanged.\nLine 1 of section 8: refactoring keeps behaviour unchanged.\nLine 2 of section 8: refactoring keeps behaviour unchanged.\nLine 3 of section 8: refactoring keeps behaviour unchanged.\nLine 4 of section 8: refactoring keeps behaviour unchanged.\nLine 5 of section 8: refactoring keeps behaviour unchanged.\nLine 6 of section 8: refactoring keeps behaviour unchanged.\nLine 7 of section 8: refactoring keeps behaviour unchanged.\nLine 8 of section 8: refactoring keeps behaviour unchanged.\nLine 9 of section 8: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 9: Software maintenance\n\nLine 0 of section 9: refactoring keeps behaviour unchanged.\nLine 1 of section 9: refactoring keeps behaviour unchanged.\nLine 2 of section 9: refactoring keeps behaviour unchanged.\nLine 3 of section 9: refactoring keeps behaviour unchanged.\nLine 4 of section 9: refactoring keeps behaviour unchanged.\nLine 5 of section 9: refactoring keeps behaviour unchanged.\nLine 6 of section 9: refactoring keeps behaviour unchanged.\nLine 7 of section 9: refactoring keeps behaviour unchanged.\nLine 8 of section 9: refactoring keeps behaviour unchanged.\nLine 9 of section 9: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 10: Software maintenance\n\nLine 0 of section 10: refactoring keeps behaviour unchanged.\nLine 1 of section 10: refactoring keeps behaviour unchanged.\nLine 2 of section 10: refactoring keeps behaviour unchanged.\nLine 3 of section 10: refactoring keeps behaviour unchanged.\nLine 4 of section 10: refactoring keeps behaviour unchanged.\nLine 5 of section 10: refactoring keeps behaviour unchanged.\nLine 6 of section 10: refactoring keeps behaviour unchanged.\nLine 7 of section 10: refactoring keeps behaviour unchanged.\nLine 8 of section 10: refactoring keeps behaviour unchanged.\nLine 9 of section 10: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 11: Software maintenance\n\nLine 0 of section 11: refactoring keeps behaviour unchanged.\nLine 1 of section 11: refactoring keeps behaviour unchanged.\nLine 2 of section 11: refactoring keeps behaviour unchanged.\nLine 3 of section 11: refactoring keeps behaviour unchanged.\nLine 4 of section 11: refactoring keeps behaviour unchanged.\nLine 5 of section 11: refactoring keeps behaviour unchanged.\nLine 6 of section 11: refactoring keeps behaviour unchanged.\nLine 7 of section 11: refactoring keeps behaviour unchanged.\nLine 8 of section 11: refactoring keeps behaviour unchanged.\nLine 9 of section 11: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    },
+    {
+     "text": "Section 12: Software maintenance\n\nLine 0 of section 12: refactoring keeps behaviour unchanged.\nLine 1 of section 12: refactoring keeps behaviour unchanged.\nLine 2 of section 12: refactoring keeps behaviour unchanged.\nLine 3 of section 12: refactoring keeps behaviour unchanged.\nLine 4 of section 12: refactoring keeps behaviour unchanged.\nLine 5 of section 12: refactoring keeps behaviour unchanged.\nLine 6 of section 12: refactoring keeps behaviour unchanged.\nLine 7 of section 12: refactoring keeps behaviour unchanged.\nLine 8 of section 12: refactoring keeps behaviour unchanged.\nLine 9 of section 12: refactoring keeps behaviour unchanged.\n\n```python\ndef refactor(code):\n    return simplify(code)\n```",
+     "has_code": true,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ],
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "letter_spaced_heading": {
+   "identical": true,
+   "note": "",
+   "sha256": "471d804b11f32f7a9d2d0701117fb6d3042c70625e3283e90661b116063b9220",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "A R C H I T E C T U R E\n\nT h i s p a g e e x p l a i n s t h e a r c h i t e c t u r e o f t h e s y s t e m .",
+     "has_code": false,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "monospaced_font_with_neutral_name": {
+   "identical": true,
+   "note": "",
+   "sha256": "43353f40497a41ee071b3b6b43c41a71c3392578b8cb1443c05b3ecb1fa5f625",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "```python\ndef show(n):\n    return n\n```",
+     "has_code": true,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "columns_with_several_paragraphs": {
+   "identical": false,
+   "note": "Same order (left column, then right). PyMuPDF makes every left-column line its own paragraph; PDFium keeps each paragraph's lines together.",
+   "sha256": "0b946eea84fb4b173e4366a623c82a4ba609ff0273311e6ba2ba9205d0e43c9e",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Left first paragraph 0\n\nLeft first paragraph 1\n\nLeft first paragraph 2\n\nLeft second paragraph 0\n\nLeft second paragraph 1\n\nLeft second paragraph 2\n\nRight paragraph line 0\nRight paragraph line 1\nRight paragraph line 2\nRight paragraph line 3\nRight paragraph line 4\nRight paragraph line 5\nRight paragraph line 6\nRight paragraph line 7",
+     "has_code": false,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "narrow_gutter_columns": {
+   "identical": false,
+   "note": "PyMuPDF interleaves left and right lines; PDFium reads the left column, then the right (B3 fix).",
+   "sha256": "7cafb788b712dda3537d67a292051836297f1b85068879d80e7cf571878e0a5a",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Left column sentence number 0 continues here.\nRight column sentence number 0 goes on.\nLeft column sentence number 1 continues here.\nRight column sentence number 1 goes on.\nLeft column sentence number 2 continues here.\nRight column sentence number 2 goes on.\nLeft column sentence number 3 continues here.\nRight column sentence number 3 goes on.",
+     "has_code": false,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  },
+  "spaced_table": {
+   "identical": false,
+   "note": "Both read row by row. PyMuPDF keeps a row's cells together; PDFium puts a blank line between cells (cosmetic; possible later improvement).",
+   "sha256": "904939916936febc123b2ab9d6937d3f59a52199160b1e182fa57fb8fb00e9bd",
+   "page_count": 1,
+   "scanned_pages": 0,
+   "needs_ocr": false,
+   "pages": [
+    {
+     "text": "Pattern\nCategory\nPurpose\n\nObserver\nBehavioural\nNotify\n\nFactory\nCreational\nCreate\n\nAdapter\nStructural\nConvert",
+     "has_code": false,
+     "is_scanned": false
+    }
+   ],
+   "figures": [],
+   "previews_110dpi": [
+    [
+     910,
+     1287
+    ]
+   ]
+  }
+ }
+}

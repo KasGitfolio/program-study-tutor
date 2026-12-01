@@ -103,6 +103,15 @@ been exercised with a fake model).
   explicit path (`tests/conftest.py` guard + `tests/test_data_guard.py`). B6: unused import removed.
 - Tests: full suite 185 passed, 1 skipped (real OCR) with the PyMuPDF default and with `AITUTOR_PDF_ENGINE=pdfium`.
 
+## 2026-12-01 — PDFium migration step 2: PyMuPDF reference outputs (not committed)
+- Release direction confirmed: MIT licence (copyright KasGitfolio) via the PDFium migration; LICENSE added later.
+- `tests/reference/pymupdf_reference.json` preserves PyMuPDF 1.28.2's results (text, code/scanned flags, figures,
+  110-dpi preview sizes) for 12 synthetic fixtures defined in code (`tests/reference_fixtures.py`); regenerated with
+  `python -m tests.reference.generate_pymupdf_reference` (needs PyMuPDF; deterministic, byte-identical on re-run).
+- `tests/test_pdf_reference.py` (37 tests, no PyMuPDF import): PDFium matches PyMuPDF exactly on 9 fixtures; on 3
+  layout fixtures (multi-paragraph columns, narrow gutter, spaced table) all words, flags and figures match and only
+  line grouping differs (documented per fixture). Full suite: 222 passed, 1 skipped on both engines.
+
 ## Not verified yet / known gaps
 - Very large text (140–150%) on a short screen (≈720px tall): the panel fits (tested), but the sidebar's nav links
   plus the Display button could exceed the window height on even shorter screens; the sidebar deliberately does not

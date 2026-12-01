@@ -88,6 +88,8 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 ## Phase 9 — Permissive PDF engine (for an MIT licence) 🟡
 - ✅ Phase 1 (2026-12-01): PDFium engine (pypdfium2 + Pillow, optional pytesseract OCR) behind
   `AITUTOR_PDF_ENGINE=pdfium`; test fixtures built with ReportLab; new engine tests incl. parity with PyMuPDF
+- ✅ Step 2 (2026-12-01): PyMuPDF reference outputs preserved for 12 synthetic fixtures + comparison tests that
+  keep working after PyMuPDF is removed
 - ⬜ Phase 2: more synthetic/sample fixtures (e.g. the planned `sample_data/` lectures) and edge cases
 - ⬜ Phase 3: local, numbers-only comparison on the owner's own lecture PDFs (no text leaves the machine)
 - ⬜ Phase 4: switch the default to PDFium, remove PyMuPDF, dependency caps + lockfile, `THIRD_PARTY_NOTICES.md`

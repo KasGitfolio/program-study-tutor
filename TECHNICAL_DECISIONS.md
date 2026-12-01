@@ -139,6 +139,10 @@ Each entry: the choice, why, and what would make us revisit it.
     served during long extractions; PDFium objects are closed (or released) inside the lock.
   - **Damaged files:** PDFium is stricter than MuPDF (accepted 2026-12-01: no repair fallback); rejections use the
     existing friendly message. A PDF with an empty page tree is reported as unreadable rather than "no pages".
+  - **Reference outputs (step 2):** PyMuPDF's results for 12 synthetic fixtures are stored as JSON so PDFium can
+    still be checked against PyMuPDF after PyMuPDF is removed. Fixtures are generated in code (no PDF files in the
+    repo). Exact match is required except for 3 layout fixtures where PDFium deliberately groups lines differently;
+    those must keep every word, flag and figure.
   - **Measured on synthetic PDFs:** identical text/code/scanned/figure output to PyMuPDF on all parity fixtures;
     text extraction ≈ 15x slower than PyMuPDF (400 text-heavy pages: 9.4 s vs 0.6 s), similar memory (≈ 68 vs 61 MB);
     previews ≈ 40 % faster.
