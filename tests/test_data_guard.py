@@ -31,7 +31,9 @@ def test_similarly_named_folders_are_allowed(tmp_path):
 
 
 def test_default_data_dir_is_temporary_at_collection_and_in_tests():
-    temp = os.path.normcase(os.path.abspath(tempfile.gettempdir()))
+    # realpath on both sides: Windows may report the temp folder in short 8.3 form (e.g. C:\Users\RUNNER~1\...).
+    # Only temporary folders are resolved here; the real data folder is compared as a plain string.
+    temp = os.path.normcase(os.path.realpath(tempfile.gettempdir()))
     for path in (DEFAULT_AT_IMPORT, str(Settings().data_dir)):
-        assert path and os.path.normcase(os.path.abspath(path)).startswith(temp)
+        assert path and os.path.normcase(os.path.realpath(path)).startswith(temp)
         assert not os.path.normcase(os.path.abspath(path)).startswith(os.path.normcase(REAL_DATA))

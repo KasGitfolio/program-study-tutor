@@ -14,7 +14,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt   # requirements.txt = runtime only
 .\.venv\Scripts\python.exe -m aitutor   # http://127.0.0.1:8765 (first run asks for the API key; stored in Windows Credential Manager)
 .\.venv\Scripts\python.exe -m pytest -q   # also runs the JS unit tests if Node.js is installed
-node --test tests/js                     # JS unit tests on their own
+node --test tests/js/core.test.mjs tests/js/prefs.test.mjs   # JS unit tests on their own
 ```
 
 Tests never call the real API: `tests/fakes.py` provides `FakeLLM` and a PDF builder (`make_pdf`).

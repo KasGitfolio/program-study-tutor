@@ -118,5 +118,8 @@ def test_white_text_readable_on_hero_and_sidebar(selector):
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js not installed")
 def test_javascript_unit_tests_pass():
-    r = subprocess.run(["node", "--test", "tests/js"], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests" / "js").glob("*.test.mjs"))
+    assert files, "no JavaScript test files found"
+    # Explicit file list: older Node versions (e.g. 22) don't accept a directory after --test.
+    r = subprocess.run(["node", "--test", *files], cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
