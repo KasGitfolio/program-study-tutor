@@ -59,7 +59,7 @@ def check_budget(conn, settings: Settings, session_id: str | None) -> None:
         raise BudgetExceeded(f"Monthly budget of ${b['monthly_budget_usd']:.2f} reached. Raise it on the Usage page.")
     if b["session_budget_usd"] > 0 and session_spend(conn, session_id) >= b["session_budget_usd"]:
         raise BudgetExceeded(f"Session budget of ${b['session_budget_usd']:.2f} reached. Raise it on the Usage page "
-                             "or start a new session (reload the app).")
+                             "or start a new session by opening the app in a new browser tab.")
 
 
 def record(conn, settings: Settings, u: Usage, purpose: str, session_id: str | None) -> dict:

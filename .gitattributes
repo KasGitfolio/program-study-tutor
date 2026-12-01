@@ -10,3 +10,6 @@
 *.ico binary
 *.db binary
 *.sqlite binary
+
+# Windows batch files must keep CRLF line endings
+*.bat text eol=crlf

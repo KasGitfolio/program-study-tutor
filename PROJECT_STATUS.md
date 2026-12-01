@@ -6,7 +6,7 @@ _Last updated: 2026-12-01 (open-source release 0.1.0: MIT, PDFium engine)_
 All five original spec phases plus the UI and flashcard upgrade (Phase 6 in `ROADMAP.md`) are implemented.
 115 automated tests pass (Python, JavaScript and real-browser tests). The new pages were checked in headless Chrome against a throwaway demo database
 (screenshots at desktop and phone width, light and dark, plus scripted key presses through a review and the
-drafts screen). **Still not done:** a live run against the real Anthropic API (AI generation and chat have only
+drafts screen). **Done since:** a live run against the real Anthropic API (see the release entry; previously AI generation and chat had only
 been exercised with a fake model).
 
 ## Completed
@@ -120,8 +120,10 @@ been exercised with a fake model).
 - Verification: full suite without PyMuPDF installed; 12 PyMuPDF reference comparisons; clean clone + fresh Python
   3.12 install + real server run with synthetic PDFs over HTTP; GitHub Actions CI on Windows. The clean-clone run found that
   fixture byte checks differ between Python 3.12 and 3.15 (different zlib); they now compare decoded content.
-- **Still open:** live run against the real Anthropic API (needs a key) and the numbers-only comparison on real
-  lecture PDFs (script ready); OCR with a real Tesseract install.
+- **Live AI check (2026-12-01, real API key, synthetic lecture, throwaway library):** tutor chat answered with a correct
+  page citation, 3 AI flashcard drafts with page references, recap generated, usage recorded; 8/8 checks, $0.028.
+  Fixed the session-budget message: a session is a browser tab, so reloading does not start a new one.
+- **Still open:** the numbers-only comparison on real lecture PDFs (script ready); OCR with a real Tesseract install.
 
 ## Not verified yet / known gaps
 - Very large text (140–150%) on a short screen (≈720px tall): the panel fits (tested), but the sidebar's nav links

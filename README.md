@@ -36,7 +36,23 @@ internet is the lecture text needed for an AI request, sent directly to Anthropi
 - **An Anthropic API key** for the AI features only. You pay Anthropic for your own usage.
 - Optional: [Tesseract OCR](#optional-ocr-for-scanned-pdfs) for scanned PDFs.
 
-## Installation (Windows PowerShell)
+## Installation (Windows)
+
+### Quick start
+
+1. Install **Python 3.11 or newer** from [python.org](https://www.python.org/downloads/windows/) (tick
+   **"Add python.exe to PATH"** in the installer).
+2. Download this project (**Code → Download ZIP** and unzip it, or `git clone` it) to a short path such as
+   `C:\StudyTutor` or your Desktop.
+3. Open the folder that contains `start.bat` and the `aitutor` folder, and **double-click `start.bat`**.
+
+The first start creates a `.venv` folder and installs the dependencies (a minute or two). After that, `start.bat`
+starts the app and opens **http://127.0.0.1:8765** in your browser. Keep its window open while you use the app;
+close it to stop the app.
+
+### Manual installation (PowerShell)
+
+Run these commands **inside the project folder** (the one that contains `aitutor` and `requirements.txt`):
 
 1. **Install Python** from [python.org](https://www.python.org/downloads/windows/) if you don't have it. In the
    installer, tick **"Add python.exe to PATH"**. Check it works in a new PowerShell window:
@@ -68,7 +84,7 @@ internet is the lecture text needed for an AI request, sent directly to Anthropi
    Then open **http://127.0.0.1:8765** in your browser. Keep the PowerShell window open while you use the app;
    press `Ctrl+C` in it to stop the app.
 
-Next time, only step 4 is needed (from the app folder).
+Next time, only step 4 is needed (from the project folder) — or double-click `start.bat`.
 
 ## Connecting your Anthropic API key (for the AI features)
 
@@ -168,6 +184,9 @@ Prices can change; check Anthropic's pricing page.
 | Problem | What to do |
 |---|---|
 | `py` or `python` is not recognised | Install Python from python.org with "Add python.exe to PATH", then open a new PowerShell window. |
+| `.\.venv\Scripts\python.exe` is not recognised, or "No module named aitutor" | Run the commands inside the project folder (the one with `aitutor` and `requirements.txt`), and run the install steps first; or just double-click `start.bat`. |
+| Installing fails with a path that is too long | Move the project to a short folder such as `C:\StudyTutor`, delete its `.venv` folder and start again. |
+| Unzipped folder contains another folder | GitHub ZIPs unpack to `program-study-tutor-<version>`; open the folder that contains `start.bat`. |
 | `Activate.ps1 cannot be loaded` | Not needed: the commands above call `.\.venv\Scripts\python.exe` directly. |
 | Port 8765 already in use | Another copy is running, or use another port: `$env:AITUTOR_PORT = "8800"`. |
 | "That doesn't look like an Anthropic API key" / key rejected | Copy the whole key from the Anthropic Console (it starts with `sk-ant-`); check it isn't revoked and the account has credit. |
