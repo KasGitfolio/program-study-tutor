@@ -1,0 +1,12 @@
+# Store text files with LF line endings in Git; Windows checkouts get CRLF automatically.
+* text=auto
+
+# Binary files: never convert line endings or show text diffs
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.db binary
+*.sqlite binary

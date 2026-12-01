@@ -1,0 +1,9 @@
+anthropic>=2.15
+fastapi>=0.165
+uvicorn>=0.55
+python-multipart>=0.0.20
+pymupdf>=1.28
+keyring>=25.7        # stores the API key in Windows Credential Manager
+# dev / tests
+pytest>=9.0
+httpx>=0.29

@@ -1,0 +1,70 @@
+"""Runtime configuration. Everything comes from environment variables; nothing secret is stored here.
+
+The Anthropic API key is read by the SDK itself from ANTHROPIC_API_KEY (or an `ant auth login`
+profile). It is never written to disk or the database by this app.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+# USD per million tokens. Cache writes are billed at 1.25x input (5-minute TTL).
+PRICING = {
+    "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.10, "cache_write": 2.50},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
+}
+
+
+@dataclass
+class Settings:
+    data_dir: Path = field(default_factory=lambda: Path(os.environ.get("AITUTOR_DATA_DIR", "data")).resolve())
+    model: str = field(default_factory=lambda: os.environ.get("AITUTOR_MODEL", "claude-sonnet-5-5"))
+    effort: str = field(default_factory=lambda: os.environ.get("AITUTOR_EFFORT", "medium"))
+    max_upload_mb: int = field(default_factory=lambda: _env_int("AITUTOR_MAX_UPLOAD_MB", 50))
+    max_pages: int = field(default_factory=lambda: _env_int("AITUTOR_MAX_PAGES", 600))
+    max_files_per_upload: int = field(default_factory=lambda: _env_int("AITUTOR_MAX_FILES", 20))
+    # Defaults for budget caps; the user can change them in the app (stored in the settings table).
+    monthly_budget_usd: float = field(default_factory=lambda: _env_float("AITUTOR_MONTHLY_BUDGET_USD", 20.0))
+    session_budget_usd: float = field(default_factory=lambda: _env_float("AITUTOR_SESSION_BUDGET_USD", 2.0))
+    # A lecture whose text fits under this many (estimated) tokens is sent whole and prompt-cached.
+    full_context_token_limit: int = field(default_factory=lambda: _env_int("AITUTOR_FULL_CONTEXT_TOKENS", 120_000))
+    # Cap on lecture text sent for one flashcard generation (cost control); longer lectures use the first pages
+    # unless a page range or topics are chosen.
+    cardgen_max_tokens: int = field(default_factory=lambda: _env_int("AITUTOR_CARDGEN_MAX_TOKENS", 60_000))
+
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "aitutor.db"
+
+    @property
+    def files_dir(self) -> Path:
+        return self.data_dir / "files"
+
+    @property
+    def figures_dir(self) -> Path:
+        return self.data_dir / "figures"
+
+    def ensure_dirs(self) -> None:
+        for d in (self.data_dir, self.files_dir, self.figures_dir):
+            d.mkdir(parents=True, exist_ok=True)
+
+
+def price_for(model: str) -> dict:
+    return PRICING.get(model, PRICING["claude-sonnet-5-5"])
