@@ -7,6 +7,8 @@ tutor that answers questions with page citations to your slides.
 Everything runs on your own computer. Your PDFs and study data stay in a local folder; the only thing sent over the
 internet is the lecture text needed for an AI request, sent directly to Anthropic with **your** API key.
 
+![Image Alt](https://github.com/KasGitfolio/program-study-tutor/blob/main/STUDYTUTOR.png?raw=true)
+
 ## Features
 
 **Without an API key**
